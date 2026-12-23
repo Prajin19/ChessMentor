@@ -1,0 +1,12 @@
+# Only what the image needs. Secrets such as .env must never get in.
+*
+!frontend
+!backend
+frontend/node_modules
+frontend/dist
+frontend/e2e
+frontend/scripts
+frontend/**/*.tsbuildinfo
+backend/target
+backend/src/test
+**/.env*

@@ -1,0 +1,70 @@
+spring:
+  application:
+    name: chessmentor
+  config:
+    # Local settings and secrets. Real environment variables win over this file.
+    import: optional:file:../.env[.properties]
+  datasource:
+    # Defaults match docker-compose.yml and are for local development only.
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5434}/${POSTGRES_DB:chessmentor}
+    username: ${POSTGRES_USER:chessmentor}
+    password: ${POSTGRES_PASSWORD:chessmentor_dev}
+    hikari:
+      # Report a lost database quickly instead of hanging for 30 seconds.
+      connection-timeout: 3000
+  jackson:
+    factory:
+      constraints:
+        read:
+          # Bytes. The longest saved game fits easily; anything bigger is refused.
+          max-document-length: 1000000
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Flyway owns the schema; Hibernate only checks that it matches.
+      ddl-auto: validate
+  session:
+    # The login cookie, set in SecurityConfig, lasts just as long.
+    timeout: 14d
+    jdbc:
+      # Flyway creates these tables.
+      initialize-schema: never
+
+chessmentor:
+  coach:
+    # Get a key at https://platform.claude.com. The coach is off without credentials.
+    api-key: ${ANTHROPIC_API_KEY:}
+    # Set by people who use "ant auth login" or a token instead of a key.
+    sign-in: ${ANTHROPIC_PROFILE:${ANTHROPIC_AUTH_TOKEN:}}
+    base-url: ${ANTHROPIC_BASE_URL:}
+    # claude-sonnet-5-6 costs half as much.
+    model: ${COACH_MODEL:claude-opus-5-6}
+    # How long it thinks before answering: low, medium or high.
+    effort: ${COACH_EFFORT:medium}
+    # Covers thinking and the answer. A safety limit, far above a normal answer.
+    max-tokens: 8000
+    daily-limit: ${COACH_DAILY_LIMIT:20}
+    total-daily-limit: ${COACH_TOTAL_DAILY_LIMIT:200}
+
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  port: ${SERVER_PORT:8080}
+  compression:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      base-path: /api
+      exposure:
+        include: health
+  endpoint:
+    health:
+      # Component names and statuses only, never connection details.
+      show-components: always
+      show-details: never
+  health:
+    defaults:
+      enabled: false
+    db:
+      enabled: true

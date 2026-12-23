@@ -1,0 +1,108 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/instrument-sans/index.css';
+@import '@fontsource-variable/newsreader/index.css';
+
+@theme {
+  --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Newsreader Variable', ui-serif, Georgia, serif;
+
+  /* Surfaces, from the page up to raised controls */
+  --color-canvas: #0e100f;
+  --color-surface: #161918;
+  --color-raised: #212523;
+  --color-line: #2c312e;
+
+  /* Text */
+  --color-ivory: #f1ebdd;
+  --color-muted: #a5a698;
+
+  /* Gold marks the current move and focus, and nothing else */
+  --color-gold: #d0ab68;
+
+  --color-good: #86b58b;
+  --color-bad: #e58f7e;
+  --color-inaccuracy: #8fb8cc;
+  --color-mistake: #e3a565;
+
+  /* Board */
+  --color-square-light: #ddd3bc;
+  --color-square-dark: #6b7d6c;
+}
+
+@layer base {
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ivory);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line) transparent;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* The board is as large as fits both the width and the height of the window. */
+.game-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+@media (width >= 64rem) {
+  .game-layout {
+    --board: clamp(26rem, min(100dvh - 9rem, 100vw - 29.5rem), 52rem);
+    /* The extra 1.5rem holds the evaluation bar and its gap. */
+    grid-template-columns: calc(var(--board) + 1.5rem) minmax(20rem, 24rem);
+    grid-template-rows: minmax(var(--board), auto);
+    justify-content: center;
+    gap: 2.5rem;
+  }
+}
+
+/* On tablets the board keeps clear of the full page height. */
+@media (40rem <= width < 64rem) {
+  .game-layout {
+    width: min(100%, 100dvh - 9rem, 40rem);
+    min-width: 24rem;
+    margin-inline: auto;
+  }
+}
+
+.review-progress {
+  appearance: none;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-line);
+
+  &::-webkit-progress-bar {
+    background: var(--color-line);
+  }
+
+  &::-webkit-progress-value {
+    background: var(--color-ivory);
+    transition: width 300ms ease-out;
+  }
+
+  &::-moz-progress-bar {
+    background: var(--color-ivory);
+  }
+}

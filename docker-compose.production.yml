@@ -1,0 +1,52 @@
+# Runs the released app and its database on one server. See "Put it online" in README.md.
+name: chessmentor-production
+
+services:
+  app:
+    build: .
+    image: chessmentor
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: chessmentor
+      POSTGRES_USER: chessmentor
+      POSTGRES_PASSWORD: ${PRODUCTION_DB_PASSWORD:?Set PRODUCTION_DB_PASSWORD in .env}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      COACH_MODEL: ${COACH_MODEL:-claude-opus-5-6}
+      COACH_DAILY_LIMIT: ${COACH_DAILY_LIMIT:-20}
+      COACH_TOTAL_DAILY_LIMIT: ${COACH_TOTAL_DAILY_LIMIT:-200}
+    ports:
+      # Only this machine can reach it. An HTTPS proxy in front makes it public.
+      - "127.0.0.1:${PRODUCTION_PORT:-8081}:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8080/api/health"]
+      interval: 10s
+      timeout: 5s
+      # The first start also loads the puzzles.
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          memory: 768M
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: chessmentor
+      POSTGRES_USER: chessmentor
+      POSTGRES_PASSWORD: ${PRODUCTION_DB_PASSWORD:?Set PRODUCTION_DB_PASSWORD in .env}
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chessmentor -d chessmentor"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  data:

@@ -1,0 +1,136 @@
+# ChessMentor
+
+An AI chess tutoring platform. Status: **M9, ready to release**.
+
+- `frontend/`: React, TypeScript, Vite, Tailwind CSS
+- `backend/`: Java 21, Spring Boot, Flyway
+- `docker-compose.yml`: PostgreSQL for local development
+- `Dockerfile`, `docker-compose.production.yml`: the released app
+
+## Run it
+
+You need Java 21, Node 22.12 or newer, and Docker. Use one terminal each for the backend and frontend.
+
+```powershell
+docker compose up -d --wait
+```
+
+```powershell
+cd backend; .\mvnw.cmd spring-boot:run
+```
+
+```powershell
+cd frontend; npm install; npm run dev
+```
+
+Open http://localhost:5174. The page shows whether the API and database are up.
+
+| Service | Port |
+|---|---|
+| Frontend | 5174 |
+| Backend | 8080 |
+| PostgreSQL | 5434 |
+
+## Turn on the AI coach
+
+The coach uses Claude, which is billed by use. Everything else works without it.
+
+1. Create an API key at https://platform.claude.com and add some credit there.
+2. Copy `.env.example` to `.env` and put the key after `ANTHROPIC_API_KEY=`. Git ignores `.env`; never put the key anywhere else.
+3. Restart the backend.
+
+Developers with the `ant` command-line tool can run `ant auth login` instead and set `ANTHROPIC_PROFILE=default` in the shell that runs the backend.
+
+`.env` also sets the model and the daily limits, per user and for everyone together. The default model, Claude Opus 5.6, needs 30-day data retention on the Anthropic account. Anthropic receives the position, the engine's analysis and the player's question, but no name or email address.
+
+## Check it
+
+```powershell
+cd backend; .\mvnw.cmd verify
+```
+
+```powershell
+cd frontend; npm run check
+```
+
+Backend tests start their own temporary PostgreSQL container, so Docker must be running.
+
+```powershell
+cd frontend; npm run e2e
+```
+
+This opens the finished app in Edge and goes through the main tasks, the accessibility checks and the security headers. Run both commands above first, because it uses what they build. It starts its own app on port 8090 with an empty database, and removes both afterwards. Set `E2E_BROWSER=chrome` to use Chrome, or `E2E_URL` to test an app that is already running (this creates test accounts there).
+
+## Put it online
+
+The Docker image holds the whole app: the backend also serves the pages. It needs a PostgreSQL 16 database, about 768 MB of memory and an HTTPS address.
+
+**On your own server.** Add a long random `PRODUCTION_DB_PASSWORD` to `.env`, then:
+
+```powershell
+docker compose -f docker-compose.production.yml up -d --build --wait
+```
+
+If the build can't download anything, your connection may be IPv6-only, which Docker's own network doesn't support. Run `docker build --network host -t chessmentor .` first, then the command above without `--build`.
+
+The app then answers on http://localhost:8081, for that machine only. Put an HTTPS proxy such as Caddy in front of it. The proxy must send `X-Forwarded-For` and `X-Forwarded-Proto`, which Caddy does by itself. Without them, logins aren't limited to HTTPS and everyone shares the same login limit.
+
+**With a hosting service.** Let it build the `Dockerfile`, use `/api/health` as the health check, and set:
+
+| Setting | Value |
+|---|---|
+| `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | The database |
+| `SPRING_DATASOURCE_URL` | Instead of the first three, if the database needs encryption: `jdbc:postgresql://host:5432/name?sslmode=require` |
+| `ANTHROPIC_API_KEY` | Optional, turns on the coach |
+| `PORT` | Only if the service doesn't set it itself |
+
+Run a single copy of the app: the limits on logins and sign-ups are kept in its memory.
+
+**Back up the database** regularly, for example once a day:
+
+```powershell
+docker compose -f docker-compose.production.yml exec postgres pg_dump -U chessmentor -d chessmentor -Fc -f /tmp/backup.dump; docker compose -f docker-compose.production.yml cp postgres:/tmp/backup.dump .
+```
+
+## Database changes
+
+Add a new file such as `backend/src/main/resources/db/migration/V6__add_goals.sql`. Flyway runs it at startup. Never edit a migration that has already been shared. `V1__accounts_and_games.sql` creates the users, games and login session tables, `V2__coach_usage.sql` counts coach answers, `V3__puzzles.sql` holds puzzles and each user's attempts, `V4__lessons.sql` holds lessons and each user's progress, and `V5__openings.sql` holds opening lines and each user's review schedule.
+
+## Puzzles
+
+The 19,811 puzzles come from the [Lichess puzzle database](https://database.lichess.org/#puzzles), which is in the public domain (CC0). The backend loads them from `backend/src/main/resources/puzzles/puzzles.csv.gz` at its first start.
+
+`frontend/scripts/build-puzzles.mjs` makes that file from a Lichess download; its first 16 MB are enough. A database that already has puzzles is not changed by a new file.
+
+## Lessons
+
+Each file in `backend/src/main/resources/lessons/` is one course. The backend copies them into the database at every start, so to change a lesson, edit its file and restart.
+
+- Raise a lesson's `version` when you add, remove or reorder its steps. Unfinished progress then starts over; completed lessons stay completed.
+- Moves are written as `e2e4` or `e7e8q`. The reader plays White.
+- `npm test` in `frontend/` checks that every position and move is legal. `node scripts/check-lessons.mjs` there asks Stockfish whether the moves are good, in about half a minute.
+
+## Openings
+
+`backend/src/main/resources/openings/openings.json` holds the opening lines. The backend copies them into the database at every start.
+
+- Moves use standard notation from the start of the game, and the last one belongs to the side the user plays. `reasons` explains each of the user's moves.
+- `npm test` in `frontend/` checks that the lines are legal and complete. `node scripts/check-openings.mjs` there asks Stockfish whether any move is a mistake.
+- A line played without a mistake comes back after 1, 3, 7, 14, 30, 60 and then 120 days. After a mistake it comes back in 10 minutes and starts again from 1 day. `ReviewSchedule.java` sets these times.
+
+## Progress
+
+The dashboard at `/progress` has no tables of its own. `GET /api/puzzles/progress` works out the rating history and themes from the latest 100 finished puzzles; lessons, openings and games come from their own endpoints. `suggest` in `frontend/src/features/progress/progress.ts` picks the next step.
+
+## Board shortcuts
+
+| Key | Action |
+|---|---|
+| Left / Right | Previous / next move |
+| Home / End | First / last move |
+| F | Flip the board |
+| Ctrl+Z | Undo |
+
+## Third-party engine
+
+Analysis uses the unmodified lite build of [Stockfish.js 19.0.2](https://github.com/nmrugg/stockfish.js/tree/v19.0.2), licensed under GPL-3.0. It runs in its own browser worker. The page footer links to its licence and source, and those links must stay while the engine is shipped.

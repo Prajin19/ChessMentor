@@ -1,0 +1,13 @@
+# Used by the Docker image. See "Put it online" in README.md.
+spring:
+  datasource:
+    # No default, so a forgotten setting never falls back to the development password.
+    password: ${POSTGRES_PASSWORD}
+
+server:
+  address: 0.0.0.0
+  # Many hosts choose the port and pass it in PORT.
+  port: ${PORT:8080}
+  # The host's HTTPS proxy passes on the visitor's address and that HTTPS was used. Only
+  # proxies on a private network are believed.
+  forward-headers-strategy: native

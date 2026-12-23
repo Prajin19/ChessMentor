@@ -1,0 +1,489 @@
+{
+  "slug": "first-steps",
+  "title": "Chess from the beginning",
+  "level": "Beginner",
+  "description": "Learn how the pieces move, how a game is won, and what to aim for in your first games.",
+  "position": 1,
+  "lessons": [
+    {
+      "slug": "rook-bishop-queen",
+      "version": 1,
+      "title": "Rooks, bishops and the queen",
+      "summary": "The long-range pieces, and how capturing works.",
+      "steps": [
+        {
+          "type": "read",
+          "title": "The board",
+          "text": "White moves first, then the players take turns, one move each. You win by trapping the enemy king.\n\nEvery square has a name: the letter of its column, called a file, and the number of its row, called a rank. The marked square is e4.",
+          "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+          "marks": ["e4"]
+        },
+        {
+          "type": "follow",
+          "title": "The rook",
+          "text": "A rook moves in a straight line, as far as it likes: up, down, left or right.\n\nMove the rook from a1 to a7. Drag it, or click the rook and then the square.",
+          "fen": "4k3/8/8/8/8/8/8/R3K3 w - - 0 1",
+          "moves": ["a1a7"],
+          "hint": "The rook stands in the bottom left corner. Slide it up its file.",
+          "success": "The rook now guards the whole seventh rank, so the black king can’t step forward."
+        },
+        {
+          "type": "follow",
+          "title": "The bishop",
+          "text": "A bishop moves diagonally, so it stays on squares of one colour for the whole game.\n\nYou capture by moving onto an enemy piece, which then leaves the board. Capture the black knight with your bishop.",
+          "fen": "4k3/8/8/6n1/8/8/8/2B1K3 w - - 0 1",
+          "moves": ["c1g5"],
+          "hint": "Follow the diagonal from c1 up and to the right.",
+          "success": "The bishop takes the knight’s place on g5."
+        },
+        {
+          "type": "choose",
+          "title": "Pieces in the way",
+          "text": "Rooks, bishops and queens can’t jump over other pieces.\n\nHow many squares up the a-file can this rook move to?",
+          "fen": "4k3/8/8/8/P7/8/8/R3K3 w - - 0 1",
+          "options": [
+            { "text": "Two", "right": true, "reply": "It can go to a2 or a3. Its own pawn on a4 blocks the way." },
+            { "text": "Three", "reply": "The third square is a4, where White’s own pawn stands. You can’t capture your own pieces." },
+            { "text": "Seven", "reply": "It could on an empty file, but the pawn on a4 is in the way." }
+          ]
+        },
+        {
+          "type": "find",
+          "title": "The queen",
+          "text": "The queen moves like a rook and a bishop together, which makes her the strongest piece.\n\nShe can capture two black pieces here, but only one of them is safe to take. Which one?",
+          "fen": "4k3/3n4/8/7r/8/8/8/3Q2K1 w - - 0 1",
+          "moves": ["d1h5"],
+          "hint": "Before you capture, ask whether something could capture you back.",
+          "success": "Nothing protected the rook, so you win it for free. It is also check: the queen now attacks the king.",
+          "wrong": { "d1d7": "The black king stands next to d7 and would capture your queen." }
+        }
+      ]
+    },
+    {
+      "slug": "knight-king-pawn",
+      "version": 1,
+      "title": "Knights, kings and pawns",
+      "summary": "The jumper, the piece you must protect, and the smallest soldiers.",
+      "steps": [
+        {
+          "type": "read",
+          "title": "The knight",
+          "text": "A knight moves in the shape of an L: two squares in a straight line, then one to the side. The marks show every square it can reach from e4.\n\nIt always lands on a square of the other colour.",
+          "fen": "4k3/8/8/8/4N3/8/8/4K3 w - - 0 1",
+          "marks": ["d6", "f6", "c5", "g5", "c3", "g3", "d2", "f2"]
+        },
+        {
+          "type": "follow",
+          "title": "Over the fence",
+          "text": "The knight is the only piece that can jump over others. That is why it can move before any pawn does.\n\nJump with the knight from g1 to f3.",
+          "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+          "moves": ["g1f3"],
+          "hint": "Go two squares up from g1, then one to the left.",
+          "success": "This is one of the most common first moves in chess."
+        },
+        {
+          "type": "find",
+          "title": "The king",
+          "text": "The king moves one square in any direction. It may never step onto a square that an enemy piece attacks.\n\nCapture the black piece that nothing protects.",
+          "fen": "4k3/8/3p4/4p3/4K3/5n2/PPP5/8 w - - 0 1",
+          "moves": ["e4f3"],
+          "hint": "The pawn on e5 is protected twice. What else stands next to your king?",
+          "success": "The knight was alone. The pawn on e5 was off limits, because the pawn on d6 and the knight both protected it."
+        },
+        {
+          "type": "find",
+          "title": "The pawn",
+          "text": "A pawn moves straight ahead, one square at a time. On its very first move it may go two. It never moves backwards.\n\nIt captures differently: one square diagonally forward. This pawn is blocked, but it can still capture something.",
+          "fen": "4k3/8/8/3np3/4P3/8/8/4K3 w - - 0 1",
+          "moves": ["e4d5"],
+          "hint": "Look at the two squares diagonally in front of the pawn.",
+          "success": "A pawn can’t capture what stands straight in front of it, but the knight on d5 was in reach."
+        },
+        {
+          "type": "follow",
+          "title": "Reaching the far side",
+          "text": "A pawn that reaches the last rank turns into another piece. This is called promotion, and the queen is nearly always the best choice.\n\nMove the pawn to a8 and choose a queen.",
+          "fen": "4k3/P7/8/8/8/8/8/4K3 w - - 0 1",
+          "moves": ["a7a8q"],
+          "hint": "Move the pawn one square ahead, then pick the queen.",
+          "success": "One small pawn has become your strongest piece.",
+          "wrong": {
+            "a7a8r": "A rook is good, but a queen can do everything a rook can and more.",
+            "a7a8b": "With only a bishop you can’t win. Choose the queen.",
+            "a7a8n": "With only a knight you can’t win. Choose the queen."
+          }
+        }
+      ]
+    },
+    {
+      "slug": "check",
+      "version": 1,
+      "title": "Check, and three ways out",
+      "summary": "What to do when your king is attacked.",
+      "steps": [
+        {
+          "type": "read",
+          "title": "The king is attacked",
+          "text": "When a piece attacks the king, that is check. The rook on a1 gives check along the first rank.\n\nYou must answer a check at once. There are three ways: move the king, block the line, or capture the attacker.",
+          "fen": "6k1/5ppp/8/8/8/8/5P2/r5K1 w - - 0 1"
+        },
+        {
+          "type": "follow",
+          "title": "Move away",
+          "text": "Move your king to a square that the rook doesn’t attack.",
+          "fen": "6k1/5ppp/8/8/8/8/5P2/r5K1 w - - 0 1",
+          "moves": ["g1g2"],
+          "accept": ["g1h2"],
+          "hint": "The rook covers the whole first rank, so leave it.",
+          "success": "The king has left the first rank and is safe."
+        },
+        {
+          "type": "follow",
+          "title": "Block the line",
+          "text": "This time your king’s own pawns take away its squares, so it can’t move at all.\n\nBlock the check by moving your rook to d1, where the knight on c3 protects it.",
+          "fen": "6k1/5ppp/8/8/8/2NR4/5PPP/r5K1 w - - 0 1",
+          "moves": ["d3d1"],
+          "hint": "Bring the rook from d3 straight down its file.",
+          "success": "If Black captures on d1, your knight captures back.",
+          "wrong": {
+            "c3d1": "That also blocks the check. For this step, use the rook.",
+            "c3b1": "That blocks the check, but the rook simply captures the knight."
+          }
+        },
+        {
+          "type": "find",
+          "title": "Capture the attacker",
+          "text": "The black knight gives check. You can’t block a knight’s check, because it jumps.\n\nThe best answer gets rid of the knight altogether.",
+          "fen": "6k1/5ppp/8/8/8/5n2/5PPP/6K1 w - - 0 1",
+          "moves": ["g2f3"],
+          "hint": "Which of your pawns captures diagonally onto f3?",
+          "success": "The check is gone, and you have won a knight.",
+          "wrong": {
+            "g1f1": "That is legal, but you can do better than running away.",
+            "g1h1": "That is legal, but you can do better than running away."
+          }
+        },
+        {
+          "type": "choose",
+          "title": "First things first",
+          "text": "The black rook gives check on the first rank. Your bishop on b3 could take the black queen on d5.\n\nMay you capture the queen now?",
+          "fen": "6k1/5ppp/8/3q4/8/1B6/5PPP/r5K1 w - - 0 1",
+          "options": [
+            { "text": "Yes, a queen is worth it", "reply": "Not even for a queen. Your king would still be in check, so the move isn’t allowed." },
+            { "text": "No, the check comes first", "right": true, "reply": "You must deal with the check. The only legal move here is the bishop to d1, blocking the rook." }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "checkmate-and-stalemate",
+      "version": 1,
+      "title": "Checkmate and stalemate",
+      "summary": "How to win a game, and how not to let a win slip away.",
+      "steps": [
+        {
+          "type": "read",
+          "title": "Checkmate",
+          "text": "If the king is in check and none of the three ways out works, it is checkmate and the game is over.\n\nHere the rook attacks along the last rank. The black king is stuck behind its own pawns, and no black piece can block or capture.",
+          "fen": "R5k1/5ppp/8/8/8/8/5PPP/6K1 b - - 0 1"
+        },
+        {
+          "type": "find",
+          "title": "Your first checkmate",
+          "text": "Now do it yourself. Checkmate Black in one move.",
+          "fen": "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
+          "moves": ["d1d8"],
+          "hint": "The black king can’t leave its last rank. Attack it there.",
+          "success": "Checkmate. This pattern is called the back-rank mate, and it decides many games."
+        },
+        {
+          "type": "find",
+          "title": "The king helps",
+          "text": "A queen can’t checkmate alone. She needs help, and here her own king gives it.\n\nFind a checkmate in one move. There are two.",
+          "fen": "6k1/8/6K1/8/8/8/1Q6/8 w - - 0 1",
+          "moves": ["b2g7"],
+          "hint": "Put the queen right in front of the black king, where your own king protects her.",
+          "success": "Checkmate. Your king takes away the squares that the queen doesn’t attack, or protects her."
+        },
+        {
+          "type": "choose",
+          "title": "What is this?",
+          "text": "Black is to move. Look at the king’s own square first, then at every square around it.",
+          "fen": "7k/8/6Q1/8/8/8/8/5K2 b - - 0 1",
+          "options": [
+            { "text": "Checkmate: White wins", "reply": "The king can’t move, but nothing attacks it on h8. Without check there is no checkmate." },
+            { "text": "Stalemate: a draw", "right": true, "reply": "The king isn’t in check, yet Black has no legal move. That is stalemate, and the game is drawn, even though White has a whole queen more." },
+            { "text": "Neither: Black can move", "reply": "The queen attacks g8, g7 and h7, so the king has nowhere to go." }
+          ]
+        },
+        {
+          "type": "find",
+          "title": "Finish it properly",
+          "text": "You are far ahead, so stalemate is the thing to fear. Before each move, check that Black will still have a legal move or be in check.\n\nCheckmate in one move.",
+          "fen": "7k/8/5K2/8/8/8/6Q1/8 w - - 0 1",
+          "moves": ["g2g7"],
+          "hint": "Your king on f6 can protect the queen next to the black king.",
+          "success": "Checkmate, and no draw by accident.",
+          "wrong": { "g2g6": "That is stalemate! Black isn’t in check and has no legal move, so the game would be a draw." }
+        }
+      ]
+    },
+    {
+      "slug": "special-moves",
+      "version": 1,
+      "title": "Castling and other special moves",
+      "summary": "Two moves that break the usual rules, and more about promotion.",
+      "steps": [
+        {
+          "type": "follow",
+          "title": "Castling",
+          "text": "Once per game, you may move your king and a rook in the same turn. The king goes two squares towards the rook, and the rook lands on its other side. This brings the king to safety and the rook into play.\n\nCastle by moving your king from e1 to g1.",
+          "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+          "moves": ["e1g1"],
+          "hint": "Move only the king, two squares to the right. The rook follows by itself.",
+          "success": "The king is tucked away behind its pawns. In notation this is written O-O."
+        },
+        {
+          "type": "read",
+          "title": "When you may castle",
+          "text": "You can castle only if the king and that rook have never moved, and nothing stands between them.\n\nYou also can’t castle while in check, or if the king would cross or land on an attacked square. On the marked side the rook goes from a1 to d1 and the king to c1.",
+          "fen": "4k3/8/8/8/8/8/PPP2PPP/R3K2R w KQ - 0 1",
+          "marks": ["c1", "d1"]
+        },
+        {
+          "type": "choose",
+          "title": "May White castle?",
+          "text": "The king and the rook on h1 haven’t moved, and the squares between them are empty.\n\nMay White castle now?",
+          "fen": "4k3/8/b7/8/8/8/5PPP/4K2R w K - 0 1",
+          "options": [
+            { "text": "Yes", "reply": "Look at the bishop on a6. Its diagonal runs all the way to f1, which the king would have to cross." },
+            { "text": "No", "right": true, "reply": "The bishop on a6 attacks f1, and the king may not cross an attacked square. If the bishop leaves that diagonal, White can castle after all." }
+          ]
+        },
+        {
+          "type": "follow",
+          "title": "En passant",
+          "text": "Black has just moved a pawn two squares, from d7 to d5, and it landed right beside your pawn. You may capture it as if it had moved only one square.\n\nThis is called en passant, French for “in passing”, and you may do it only on the very next move. Capture by moving your pawn to d6.",
+          "fen": "4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 2",
+          "moves": ["e5d6"],
+          "hint": "Move the pawn diagonally from e5 to the empty square d6.",
+          "success": "The black pawn disappears from d5. It is the only capture where you don’t land on the piece you take."
+        },
+        {
+          "type": "find",
+          "title": "Promote safely",
+          "text": "A pawn can also promote by capturing. Your pawn has two ways to reach the last rank.\n\nWhich one leaves you with a queen on the board?",
+          "fen": "r7/1P1k4/8/8/8/8/8/4K3 w - - 0 1",
+          "moves": ["b7a8q"],
+          "hint": "If you go straight ahead, can the rook capture your new queen?",
+          "success": "You win a rook and get a queen, all in one move.",
+          "wrong": {
+            "b7b8q": "The rook on a8 would capture your new queen at once.",
+            "b7a8r": "The right capture, but choose the queen. She is stronger than a rook."
+          }
+        }
+      ]
+    },
+    {
+      "slug": "piece-values",
+      "version": 1,
+      "title": "What the pieces are worth",
+      "summary": "Decide which trades are good for you.",
+      "steps": [
+        {
+          "type": "read",
+          "title": "Counting points",
+          "text": "Players use a simple scale to compare pieces. A pawn is worth 1 point, a knight or bishop 3, a rook 5 and a queen 9. The king has no price, because losing it loses the game.\n\nThe points don’t decide who wins. They help you judge whether a trade is good.",
+          "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
+        },
+        {
+          "type": "choose",
+          "title": "A fair trade?",
+          "text": "Your rook could capture the knight on e5, and the pawn on d6 would then capture your rook.\n\nIs that a good trade for you?",
+          "fen": "6k1/5ppp/3p4/4n3/8/8/5PPP/4R1K1 w - - 0 1",
+          "options": [
+            { "text": "Yes, I win a knight", "reply": "You win 3 points but lose 5, so you end up 2 points worse." },
+            { "text": "No, I lose more than I get", "right": true, "reply": "You would give 5 points for 3. The pawn on d6 protects the knight." }
+          ]
+        },
+        {
+          "type": "find",
+          "title": "Take what is free",
+          "text": "The best capture is one that costs nothing. Two black pieces are in reach here, and only one is unprotected.",
+          "fen": "6k1/5pp1/3p3p/4n3/8/1b6/P4PPP/4R1K1 w - - 0 1",
+          "moves": ["a2b3"],
+          "hint": "The pawn on d6 protects the knight. Who protects the bishop?",
+          "success": "A free bishop: 3 points for nothing.",
+          "wrong": { "e1e5": "The pawn on d6 captures your rook. You would give 5 points for 3." }
+        },
+        {
+          "type": "find",
+          "title": "Trade up",
+          "text": "Sometimes a protected piece is still worth taking. Your bishop attacks a rook that the bishop on b6 protects.\n\nFind the move that wins points.",
+          "fen": "6k1/pp3pp1/1b5p/8/3r4/8/PB3PPP/2R3K1 w - - 0 1",
+          "moves": ["b2d4"],
+          "hint": "What do you gain, and what do you lose if Black captures back?",
+          "success": "Black can capture back, but you get 5 points for 3."
+        },
+        {
+          "type": "find",
+          "title": "Save it and win something",
+          "text": "The pawn on d6 attacks your knight, so the knight has to go somewhere. Does it have a move that also wins something?",
+          "fen": "6k1/pp3ppp/3p4/4N3/6b1/8/PP3PPP/6K1 w - - 0 1",
+          "moves": ["e5g4"],
+          "hint": "Look at every black piece the knight can capture, and at what protects it.",
+          "success": "The knight is safe, and you have won a bishop. Before every move, ask what is attacked, on both sides.",
+          "wrong": { "e5f7": "The king captures your knight. You would give 3 points for 1." }
+        }
+      ]
+    },
+    {
+      "slug": "rook-mates",
+      "version": 1,
+      "title": "Checkmate with two rooks",
+      "summary": "Push the king to the edge, one rank at a time.",
+      "steps": [
+        {
+          "type": "read",
+          "title": "The ladder",
+          "text": "Two rooks can checkmate without any help from their king. One rook guards a rank like a wall, and the other gives check on the next one. Step by step the king is pushed to the edge.\n\nHere the rook on a4 is the wall: the black king can’t cross the fourth rank.",
+          "fen": "8/8/8/4k3/R7/8/8/1R4K1 w - - 0 1",
+          "marks": ["a4", "b4", "c4", "d4", "e4", "f4", "g4", "h4"]
+        },
+        {
+          "type": "follow",
+          "title": "Climb the ladder",
+          "text": "Give check with the rook that isn’t the wall, one rank higher each time. Begin with the rook from b1 to b5, and keep going until checkmate.",
+          "fen": "8/8/8/4k3/R7/8/8/1R4K1 w - - 0 1",
+          "moves": ["b1b5", "e5d6", "a4a6", "d6d7", "b5b7", "d7d8", "a6a8"],
+          "hint": "The rook that stands behind gives the next check, on the rank where the king is now.",
+          "success": "Checkmate. One rook guards the seventh rank while the other attacks along the eighth."
+        },
+        {
+          "type": "follow",
+          "title": "When the king fights back",
+          "text": "The king attacks your rook on b7. Don’t give check now. Slide that rook along the same rank to h7, far away, and the wall stays up.\n\nThen bring the other rook to g6, out of the king’s reach as well, and finish.",
+          "fen": "2k5/1R6/R7/8/8/8/8/6K1 w - - 0 1",
+          "moves": ["b7h7", "c8b8", "a6g6", "b8c8", "g6g8"],
+          "hint": "First h7, then g6, then checkmate on the last rank.",
+          "success": "Checkmate. Far from the king, the rooks work without being disturbed."
+        },
+        {
+          "type": "find",
+          "title": "The last step",
+          "text": "The wall stands on the seventh rank. Checkmate in one move.",
+          "fen": "5k2/R7/1R6/8/8/8/8/6K1 w - - 0 1",
+          "moves": ["b6b8"],
+          "hint": "The rook on a7 has to stay where it is.",
+          "success": "Checkmate."
+        },
+        {
+          "type": "find",
+          "title": "Two against one",
+          "text": "Black’s rook guards the last rank against a back-rank mate. But you have two rooks on the same file.\n\nCheckmate in one move.",
+          "fen": "3r2k1/5ppp/8/8/8/8/3R1PPP/3R2K1 w - - 0 1",
+          "moves": ["d2d8"],
+          "hint": "What happens if you simply capture the guard?",
+          "success": "Checkmate. The guard is gone, and nothing can capture your rook."
+        }
+      ]
+    },
+    {
+      "slug": "forks-and-pins",
+      "version": 1,
+      "title": "Forks and pins",
+      "summary": "The two tricks that win the most pieces.",
+      "steps": [
+        {
+          "type": "find",
+          "title": "The fork",
+          "text": "A fork is one piece attacking two at once. Your opponent can save only one of them.\n\nKnights are especially good at it. Find the check that also attacks the rook, then collect your prize.",
+          "fen": "r3k3/pp3ppp/8/1N6/8/8/PP3PPP/4K3 w - - 0 1",
+          "moves": ["b5c7", "e8d7", "c7a8"],
+          "hint": "From which square does a knight attack both e8 and a8?",
+          "success": "The king had to move, so the rook was lost."
+        },
+        {
+          "type": "find",
+          "title": "A fork by the queen",
+          "text": "The queen can fork as well, often with a check. Pieces that nothing protects are her favourite targets.\n\nFind the check that wins the rook.",
+          "fen": "r5k1/p5pp/8/8/8/8/5PPP/3Q2K1 w - - 0 1",
+          "moves": ["d1d5"],
+          "hint": "Look for a square from which the queen sees g8 along one diagonal and a8 along another.",
+          "success": "Black has to answer the check, and then your queen takes the rook on a8."
+        },
+        {
+          "type": "read",
+          "title": "The pin",
+          "text": "A piece is pinned when it can’t move without exposing something more valuable behind it.\n\nYour rook looks through the knight at the black king. The knight may not move at all, because that would put its own king in check.",
+          "fen": "r3k3/pp3ppp/3p4/4n3/8/3P4/PPP2PPP/4R1K1 w - - 0 1",
+          "marks": ["e1", "e5", "e8"]
+        },
+        {
+          "type": "find",
+          "title": "Attack what is pinned",
+          "text": "Taking the knight with the rook would be a bad trade, because the pawn on d6 protects it. But the knight can’t run away.\n\nAttack it with something cheap.",
+          "fen": "r3k3/pp3ppp/3p4/4n3/8/3P4/PPP2PPP/4R1K1 w - - 0 1",
+          "moves": ["d3d4"],
+          "accept": ["f2f4"],
+          "hint": "A pawn is worth less than a knight. Which pawn moves can attack e5?",
+          "success": "The knight is pinned and attacked by a pawn. Black can’t save it.",
+          "wrong": { "e1e5": "The pawn on d6 captures your rook: 5 points for 3. The knight isn’t going anywhere, so take your time." }
+        }
+      ]
+    },
+    {
+      "slug": "starting-a-game",
+      "version": 1,
+      "title": "Starting a game well",
+      "summary": "Three simple aims for your first ten moves.",
+      "steps": [
+        {
+          "type": "read",
+          "title": "Three aims",
+          "text": "You don’t need to memorise moves to start a game well. Aim for three things.\n\nPut a pawn in the centre, on the marked squares. Bring out your knights and bishops. Then castle, so that your king is safe.",
+          "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+          "marks": ["d4", "e4", "d5", "e5"]
+        },
+        {
+          "type": "follow",
+          "title": "All three in four moves",
+          "text": "Try it out. Move the pawn to e4, the knight to f3 and the bishop to c4, then castle.\n\nBlack answers with sensible moves of the same kind.",
+          "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+          "moves": ["e2e4", "e7e5", "g1f3", "b8c6", "f1c4", "f8c5", "e1g1"],
+          "hint": "The order is: pawn to e4, knight to f3, bishop to c4, then the king from e1 to g1.",
+          "success": "A pawn in the centre, two pieces out and a safe king. This opening is called the Italian Game."
+        },
+        {
+          "type": "choose",
+          "title": "Which move helps most?",
+          "text": "Both sides have moved a pawn to the centre. Which move follows the three aims best?",
+          "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+          "options": [
+            { "text": "Knight to f3", "right": true, "reply": "It brings out a piece, attacks the pawn on e5 and gets you closer to castling." },
+            { "text": "Pawn to a4", "reply": "This pawn does nothing for the centre, your pieces or your king." },
+            { "text": "Queen to h5", "reply": "The queen comes out too early. Black can attack her while bringing out pieces, and you lose time." }
+          ]
+        },
+        {
+          "type": "follow",
+          "title": "Gain time",
+          "text": "Black’s queen has come out early. Bring out a knight that attacks her at the same time.",
+          "fen": "rnb1kbnr/ppp1pppp/8/3q4/8/8/PPPP1PPP/RNBQKBNR w KQkq - 0 3",
+          "moves": ["b1c3"],
+          "hint": "Which of your knights can reach a square that attacks d5?",
+          "success": "Your knight is out, and Black has to spend a move on the queen again."
+        },
+        {
+          "type": "find",
+          "title": "The weak spot",
+          "text": "At the start, only the king protects the pawn on f7. White’s queen and bishop both aim at it, and Black hasn’t noticed.\n\nCheckmate in one move. Then remember it, so that nobody does it to you.",
+          "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4",
+          "moves": ["h5f7"],
+          "hint": "The bishop on c4 protects the queen if she captures on f7.",
+          "success": "Checkmate. If someone tries this against you, meet the queen on h5 by protecting both e5 and f7, for example with the queen to e7."
+        }
+      ]
+    }
+  ]
+}

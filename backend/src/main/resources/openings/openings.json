@@ -1,0 +1,283 @@
+[
+  {
+    "slug": "italian-quiet",
+    "eco": "C54",
+    "name": "Italian Game: Giuoco Pianissimo",
+    "side": "white",
+    "idea": "Bring out your pieces calmly, castle, and prepare to push the pawn to d4 later.",
+    "moves": "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O",
+    "reasons": [
+      "Takes space in the centre and opens lines for the bishop and queen.",
+      "Attacks the pawn on e5 and gets ready to castle.",
+      "Aims at f7, which only the king protects.",
+      "Prepares d4 for later and gives the bishop a retreat square on c2.",
+      "Protects e4 and opens the way for the other bishop.",
+      "The king is safe. Next you can play Re1 and Nbd2, and wait for the right moment to push to d4."
+    ]
+  },
+  {
+    "slug": "italian-two-knights",
+    "eco": "C55",
+    "name": "Italian Game: Two Knights, quiet line",
+    "side": "white",
+    "idea": "Black attacks e4 with the second knight. Protect it simply and keep a small, lasting pull.",
+    "moves": "e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Be7 O-O O-O Re1",
+    "reasons": [
+      "Takes space in the centre.",
+      "Attacks e5 at once.",
+      "Aims at f7 and prepares castling.",
+      "Black’s knight attacked e4. This pawn protects it and avoids wild play.",
+      "Safety first. Now the rook can join in.",
+      "Protects e4 once more, so that c3 and d4 can follow."
+    ]
+  },
+  {
+    "slug": "ruy-lopez-closed",
+    "eco": "C92",
+    "name": "Ruy Lopez: Closed",
+    "side": "white",
+    "idea": "Put lasting pressure on Black’s centre, then build your own with c3 and d4.",
+    "moves": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 O-O c3 d6 h3",
+    "reasons": [
+      "Takes space in the centre.",
+      "Attacks the pawn on e5.",
+      "Puts pressure on the knight that protects e5.",
+      "Keeps the bishop and the pressure.",
+      "You can let Black take on e4, because the open e-file would then help you win the pawn back.",
+      "Protects e4, so now you really threaten to take on c6 and then on e5.",
+      "The bishop is attacked. On b3 it aims at f7.",
+      "Prepares d4 and keeps the bishop from being traded for a knight by Na5.",
+      "Stops Bg4, which would pin your knight just when you want to play d4."
+    ]
+  },
+  {
+    "slug": "scotch-mieses",
+    "eco": "C45",
+    "name": "Scotch Game: Mieses Variation",
+    "side": "white",
+    "idea": "Open the centre early and chase Black’s knight with the e-pawn.",
+    "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nxc6 bxc6 e5",
+    "reasons": [
+      "Takes space in the centre.",
+      "Attacks the pawn on e5.",
+      "Opens the centre at once instead of preparing it.",
+      "Takes the pawn back with a strong knight in the centre.",
+      "Damages Black’s pawns and clears the way for the next move.",
+      "Gains space and forces the knight to move."
+    ]
+  },
+  {
+    "slug": "sicilian-alapin",
+    "eco": "B22",
+    "name": "Sicilian Defence: Alapin Variation",
+    "side": "white",
+    "idea": "Against 1...c5, build a pawn centre with c3 and d4, and avoid a mountain of theory.",
+    "moves": "e4 c5 c3 Nf6 e5 Nd5 d4 cxd4 Nf3 Nc6 cxd4",
+    "reasons": [
+      "Takes space in the centre.",
+      "Prepares d4, so that you can take back with a pawn.",
+      "Chases the knight and gains space.",
+      "Builds the centre you prepared.",
+      "Brings out a piece first. The pawn on d4 can’t run away.",
+      "Now you have two pawns side by side in the centre."
+    ]
+  },
+  {
+    "slug": "french-advance",
+    "eco": "C02",
+    "name": "French Defence: Advance Variation",
+    "side": "white",
+    "idea": "Lock the centre, enjoy more space, and hold on to the pawn on d4.",
+    "moves": "e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6 a3",
+    "reasons": [
+      "Takes space in the centre.",
+      "Black allows it, so take the whole centre.",
+      "Gains space and shuts in the bishop on c8.",
+      "Black attacks d4, the base of your pawn chain. Protect it.",
+      "Protects d4 again and brings out a piece.",
+      "Prepares b4, which gains space and eases the pressure on d4."
+    ]
+  },
+  {
+    "slug": "caro-kann-advance",
+    "eco": "B12",
+    "name": "Caro-Kann Defence: Advance Variation",
+    "side": "white",
+    "idea": "Gain space, bring out your pieces without hurry, and castle.",
+    "moves": "e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5 Be3",
+    "reasons": [
+      "Takes space in the centre.",
+      "Takes the whole centre while Black prepares d5.",
+      "Gains space, so Black’s pieces have less room.",
+      "A simple, solid move that protects d4.",
+      "Prepares castling.",
+      "Black attacks d4, so protect it with another piece."
+    ]
+  },
+  {
+    "slug": "qgd-exchange",
+    "eco": "D35",
+    "name": "Queen’s Gambit Declined: Exchange Variation",
+    "side": "white",
+    "idea": "Trade pawns to get a clear plan: more central pawns for you, easy squares for every piece.",
+    "moves": "d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 Bg5 c6 e3 Be7 Bd3",
+    "reasons": [
+      "Takes space in the centre, protected by the queen.",
+      "Attacks d5 from the side. The pawn isn’t really lost if Black takes it.",
+      "Puts more pressure on d5.",
+      "Trades your side pawn for a central one.",
+      "Pins the knight that protects d5.",
+      "Protects d4 and opens the way for the last bishop.",
+      "The best diagonal for this bishop: it looks at Black’s king side."
+    ]
+  },
+  {
+    "slug": "london-system",
+    "eco": "D02",
+    "name": "London System",
+    "side": "white",
+    "idea": "Use the same solid setup against almost anything Black does.",
+    "moves": "d4 d5 Nf3 Nf6 Bf4 e6 e3 c5 c3 Nc6 Nbd2",
+    "reasons": [
+      "Takes space in the centre.",
+      "Brings out a knight and keeps Black from playing e5.",
+      "The key move: the bishop comes out before e3 would shut it in.",
+      "Protects d4 and opens the way for the other bishop.",
+      "Black attacks d4. Now it is protected as firmly as can be.",
+      "The knight supports a jump to e5 and the push to e4."
+    ]
+  },
+  {
+    "slug": "two-knights-defence",
+    "eco": "C58",
+    "name": "Two Knights Defence: Polerio Defence",
+    "side": "black",
+    "idea": "White goes after f7 early. Give up a pawn, and get quick development and an attack for it.",
+    "moves": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5 Bb5+ c6 dxc6 bxc6",
+    "reasons": [
+      "Takes your share of the centre.",
+      "Protects e5 and brings out a piece.",
+      "Attacks e4, but allows White’s knight to go to g5.",
+      "The only good way to stop the attack on f7: block the bishop’s diagonal.",
+      "Taking back on d5 is risky. Attack the bishop instead.",
+      "Blocks the check and opens lines for your pieces.",
+      "Attacks the bishop again. You are a pawn down, but ahead in development."
+    ]
+  },
+  {
+    "slug": "berlin-defence",
+    "eco": "C67",
+    "name": "Ruy Lopez: Berlin Defence",
+    "side": "black",
+    "idea": "Take the pawn on e4, trade queens early, and rely on a very solid position.",
+    "moves": "e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4 d4 Nd6 Bxc6 dxc6 dxe5 Nf5 Qxd8+ Kxd8",
+    "reasons": [
+      "Takes your share of the centre.",
+      "Protects e5.",
+      "Attacks e4 at once, before White has protected it.",
+      "White castled and left e4 alone, so take it.",
+      "Steps back and attacks the bishop.",
+      "Take towards the edge with this pawn: it opens lines for your bishop and queen.",
+      "The pawn on e5 attacked the knight. Here it stands well.",
+      "The only way to take back. You can’t castle any more, but without queens your king is fairly safe."
+    ]
+  },
+  {
+    "slug": "sicilian-najdorf",
+    "eco": "B90",
+    "name": "Sicilian Defence: Najdorf Variation",
+    "side": "black",
+    "idea": "Trade a side pawn for a central one and fight for the win from the first move.",
+    "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 Nb3 Be6",
+    "reasons": [
+      "Fights for d4 without copying White.",
+      "Keeps White’s pawn from advancing to e5 and opens the bishop’s way.",
+      "Trades your side pawn for a central pawn.",
+      "Attacks e4 and makes White protect it with the knight.",
+      "The Najdorf move: it keeps White’s pieces off b5 and prepares b5 for you.",
+      "Chases the knight away and takes space in the centre.",
+      "Watches over d5, the square White would love to use."
+    ]
+  },
+  {
+    "slug": "french-classical",
+    "eco": "C14",
+    "name": "French Defence: Classical Variation",
+    "side": "black",
+    "idea": "Let White take space, then strike back at the pawn chain with c5.",
+    "moves": "e4 e6 d4 d5 Nc3 Nf6 Bg5 Be7 e5 Nfd7 Bxe7 Qxe7",
+    "reasons": [
+      "Prepares d5 with a solid pawn chain.",
+      "Challenges White’s centre at once.",
+      "Attacks e4 a second time.",
+      "Breaks the pin on the knight.",
+      "The knight steps back and supports c5.",
+      "Takes back and connects your pieces. Next come c5 and castling."
+    ]
+  },
+  {
+    "slug": "caro-kann-classical",
+    "eco": "B18",
+    "name": "Caro-Kann Defence: Classical Variation",
+    "side": "black",
+    "idea": "Get a solid position in which even the bishop from c8 comes out easily.",
+    "moves": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6",
+    "reasons": [
+      "Prepares d5 without shutting in the bishop on c8.",
+      "Challenges White’s centre.",
+      "Gives White a piece in the centre, but also a target.",
+      "Brings out the bishop and attacks the knight.",
+      "The bishop is attacked. It steps back and stays on its diagonal.",
+      "White threatens to trap the bishop with h5. This makes room for it on h7."
+    ]
+  },
+  {
+    "slug": "queens-gambit-declined",
+    "eco": "D53",
+    "name": "Queen’s Gambit Declined",
+    "side": "black",
+    "idea": "Hold the centre with a firm pawn chain and castle quickly.",
+    "moves": "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O",
+    "reasons": [
+      "Takes your share of the centre.",
+      "Protects d5, so that a pawn can take back there.",
+      "Brings out a piece and protects d5 again.",
+      "Breaks the pin and prepares castling.",
+      "The king is safe. Later you can free yourself with c5, or with Nbd7 and dxc4."
+    ]
+  },
+  {
+    "slug": "slav-defence",
+    "eco": "D18",
+    "name": "Slav Defence: Dutch Variation",
+    "side": "black",
+    "idea": "Protect d5 with the c-pawn, so that the bishop from c8 stays free.",
+    "moves": "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4 Bf5 e3 e6 Bxc4 Bb4",
+    "reasons": [
+      "Takes your share of the centre.",
+      "Protects d5 and leaves the diagonal of the bishop on c8 open.",
+      "Brings out a piece and protects d5 again.",
+      "Now you do take, because b5 would protect the pawn. White has to react.",
+      "White stopped b5, and in return you get this fine square for the bishop.",
+      "Opens the way for the other bishop.",
+      "Pins the knight and makes use of b4, which White’s a-pawn can no longer cover."
+    ]
+  },
+  {
+    "slug": "kings-indian",
+    "eco": "E97",
+    "name": "King’s Indian Defence: Main Line",
+    "side": "black",
+    "idea": "Let White build a big centre, then attack it and go for White’s king.",
+    "moves": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6",
+    "reasons": [
+      "Keeps White from playing e4 at once.",
+      "Prepares to put the bishop on the long diagonal.",
+      "From here the bishop looks at the centre.",
+      "Stops the pawn from advancing to e5.",
+      "Your king is safe before the fight begins.",
+      "Strikes at d4. If White takes twice, your bishop gets active.",
+      "Attacks d4 again and makes White decide what to do in the centre."
+    ]
+  }
+]
