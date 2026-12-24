@@ -32,6 +32,9 @@ export async function signUp(page: Page) {
   return email
 }
 
+/** The menu at the top. The home page links to the same places. */
+export const menu = (page: Page) => page.getByRole('navigation', { name: 'Main' })
+
 export async function play(page: Page, ...moves: string[]) {
   for (const move of moves) {
     await page.getByLabel('Type a move').fill(move)

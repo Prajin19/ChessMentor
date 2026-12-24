@@ -2,9 +2,9 @@ import type { Color } from 'chess.js'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { Button } from '../../ui/Button'
-import { useAnalysisStore } from '../analysis/analysisStore'
+import { knownPosition, useAnalysisStore, verdictsFor } from '../analysis/analysisStore'
 import { chessAt, formatEngineLine, toUci, type GameLine } from '../game/game'
-import { knownPosition, useCoachStore } from './coachStore'
+import { useCoachStore } from './coachStore'
 import { explainMove, hintsFor, patterns, practiceFor, type Explanation } from './explain'
 
 interface CoachPanelProps {
@@ -58,16 +58,17 @@ export function CoachPanel({ line, side, onGoTo }: CoachPanelProps) {
 function ThisMove({ line, onGoTo }: Pick<CoachPanelProps, 'line' | 'onGoTo'>) {
   const review = useAnalysisStore((state) => state.review)
   const reviewing = useAnalysisStore((state) => state.reviewing)
-  const { positions, checking, failed, check } = useCoachStore()
+  const known = useAnalysisStore((state) => state.known)
+  const { checking, failed, check } = useCoachStore()
   const [hintAsked, setHintAsked] = useState(false)
   const isOver = useMemo(() => chessAt(line).isGameOver(), [line])
 
   const start = useMemo(() => ({ ...line, ply: line.ply - 1 }), [line])
-  const after = knownPosition(review, positions, line)
-  const before = line.ply > 0 ? knownPosition(review, positions, start) : undefined
+  const after = knownPosition(review, known, line)
+  const before = line.ply > 0 ? knownPosition(review, known, start) : undefined
   const explanation = useMemo(
-    () => (before && after ? explainMove(line, before, after, review) : null),
-    [line, before, after, review],
+    () => (before && after ? explainMove(line, before, after, verdictsFor(review, line, known)[line.ply - 1]) : null),
+    [line, before, after, review, known],
   )
   const busy = checking || reviewing
   const moveText = line.ply > 0 ? formatEngineLine(start, toUci(line).slice(-1)) : ''

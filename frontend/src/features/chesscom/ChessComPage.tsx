@@ -1,60 +1,48 @@
-import { useState, type FormEvent } from 'react'
-import { Navigate, useNavigate } from 'react-router'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router'
 import { Button } from '../../ui/Button'
-import { Field } from '../../ui/Field'
 import { PageTitle } from '../../ui/PageTitle'
 import { useMe } from '../account/account'
 import { useGameStore } from '../game/gameStore'
 import { GamesTabs } from '../library/GamesTabs'
-import { readLine, useChessComGames, useRatings, useSetChessComPlayer, type ChessComGame } from './chesscom'
+import { readLine, useChessComGames, useRatings, useSetChessComPlayer, useVisitorPlayer, type ChessComGame } from './chesscom'
+import { ProfileForm } from './ProfileForm'
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
 const step = 20
 
 export function ChessComPage() {
   const { user, isPending } = useMe()
+  const visitor = useVisitorPlayer((state) => state.username)
   if (isPending) return null
-  if (!user) return <Navigate to="/login" state={{ from: '/games/chess-com' }} replace />
-  const username = user.chessComUsername
+  const username = user ? user.chessComUsername : visitor
   return (
     <div className="mx-auto w-full max-w-3xl pt-4 lg:pt-8">
       <PageTitle>Chess.com games</PageTitle>
       <GamesTabs />
       {username ? <Player key={username} username={username} /> : <AddPlayer />}
+      {!user && (
+        <p className="mt-6 text-sm text-muted">
+          Without an account, only this browser remembers your profile.{' '}
+          <Link to="/register" className="text-ivory underline underline-offset-4">
+            Sign up
+          </Link>{' '}
+          to have it on all your devices.
+        </p>
+      )}
     </div>
   )
 }
 
 function AddPlayer() {
-  const { mutate, isPending, error } = useSetChessComPlayer()
-  const [username, setUsername] = useState('')
-
-  function handleSubmit(event: FormEvent) {
-    event.preventDefault()
-    mutate(username)
-  }
-
   return (
-    <form onSubmit={handleSubmit} noValidate className="mt-6 grid max-w-sm gap-5">
+    <div className="mt-6 grid max-w-md gap-5">
       <p className="text-muted">
-        Add your Chess.com profile to go through your games here with the engine and the coach. It needs no password,
-        because ChessMentor only reads what is public.
+        Paste the link to your Chess.com profile to see your games here and go through them with the engine and the coach.
+        It needs no password, because ChessMentor only reads what is public.
       </p>
-      <Field
-        id="chess-com-username"
-        label="Chess.com username"
-        autoComplete="off"
-        autoCapitalize="none"
-        spellCheck={false}
-        required
-        value={username}
-        error={error?.message}
-        onChange={(event) => setUsername(event.target.value)}
-      />
-      <Button type="submit" variant="primary" disabled={isPending || username.trim() === ''}>
-        {isPending ? 'Looking it up…' : 'Add profile'}
-      </Button>
-    </form>
+      <ProfileForm />
+    </div>
   )
 }
 
@@ -143,7 +131,7 @@ function GameRow({ game }: { game: ChessComGame }) {
       load(readLine(game.pgn))
       // The coach talks to the player at the bottom of the board.
       useGameStore.setState({ orientation: game.side })
-      void navigate('/')
+      void navigate('/board')
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'This game could not be read.')
     }

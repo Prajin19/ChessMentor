@@ -34,7 +34,7 @@ export function GamesPage() {
             <p className="max-w-prose text-muted">
               You haven’t saved any games yet. Play or import a game on the board, then choose Save.
             </p>
-            <Link to="/" className={`mt-4 ${buttonClass('solid')}`}>
+            <Link to="/board" className={`mt-4 ${buttonClass('solid')}`}>
               Go to the board
             </Link>
           </div>
@@ -89,7 +89,7 @@ function GameRow({ game }: { game: GameSummary }) {
           <Button
             aria-label={`Open ${title}`}
             disabled={open.isPending}
-            onClick={() => open.mutate(game.id, { onSuccess: () => void navigate('/') })}
+            onClick={() => open.mutate(game.id, { onSuccess: () => void navigate('/board') })}
           >
             Open
           </Button>

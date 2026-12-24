@@ -49,7 +49,7 @@ export const fromUci = (uci: string) => ({ from: uci.slice(0, 2), to: uci.slice(
 const uciOf = ({ from, to, promotion }: Move) => from + to + (promotion ?? '')
 
 /** What a capture wins once both sides have taken back on that square as often as it pays. */
-function exchange(chess: Chess, move: Move): number {
+export function exchange(chess: Chess, move: Move): number {
   chess.move(move)
   const replies = chess.moves({ verbose: true }).filter(({ to, captured }) => captured && to === move.to)
   replies.sort((a, b) => values[a.piece] - values[b.piece])

@@ -43,21 +43,45 @@ export function describeScore(score: Score): string {
   return `${score.value > 0 ? 'White' : 'Black'} is ahead by ${pawns} pawns`
 }
 
-export type Verdict = 'best' | 'good' | 'inaccuracy' | 'mistake' | 'blunder'
+export type Verdict =
+  | 'brilliant'
+  | 'great'
+  | 'best'
+  | 'excellent'
+  | 'good'
+  | 'book'
+  | 'forced'
+  | 'inaccuracy'
+  | 'mistake'
+  | 'miss'
+  | 'blunder'
 
-export const errorMarks: Partial<Record<Verdict, string>> = {
-  inaccuracy: '?!',
-  mistake: '?',
-  blunder: '??',
+export const isError = (verdict: Verdict | undefined) =>
+  verdict === 'inaccuracy' || verdict === 'mistake' || verdict === 'miss' || verdict === 'blunder'
+
+/** Finishes a sentence that starts with the move. */
+export const verdictText: Record<Verdict, string> = {
+  brilliant: 'is a brilliant move',
+  great: 'is a great move',
+  best: 'is the best move',
+  excellent: 'is an excellent move',
+  good: 'is a good move',
+  book: 'is a book move',
+  forced: 'is the only legal move',
+  inaccuracy: 'is an inaccuracy',
+  mistake: 'is a mistake',
+  miss: 'misses a chance',
+  blunder: 'is a blunder',
 }
 
-/** Judges a move by how much of the mover's winning chance it gave away. */
+/** Judges a move by how much of the mover's winning chance it gave away, in the steps Chess.com publishes. */
 export function judgeMove(before: Score, after: Score, mover: Color, wasBest: boolean): Verdict {
   if (wasBest) return 'best'
   const drop = winPercent(before) - winPercent(after)
   const loss = mover === 'w' ? drop : -drop
-  if (loss >= 15) return 'blunder'
+  if (loss >= 20) return 'blunder'
   if (loss >= 10) return 'mistake'
   if (loss >= 5) return 'inaccuracy'
-  return 'good'
+  if (loss >= 2) return 'good'
+  return 'excellent'
 }

@@ -1,5 +1,7 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { create } from 'zustand'
 import { api, ApiError } from '../../api/client'
+import { useMe } from '../account/account'
 import type { GameLine } from '../game/game'
 import { importPgn } from '../game/pgn'
 
@@ -164,20 +166,61 @@ export function useChessComGames(username: string) {
   }
 }
 
+const STORED = 'chessmentor.chess-com'
+
+/** Without an account the profile stays in this browser. Some browsers refuse storage, and then it is just not remembered. */
+function readStored(): string | null {
+  try {
+    return localStorage.getItem(STORED)
+  } catch {
+    return null
+  }
+}
+
+export const useVisitorPlayer = create<{ username: string | null; setUsername: (username: string | null) => void }>()((set) => ({
+  username: readStored(),
+  setUsername: (username) => {
+    try {
+      if (username === null) localStorage.removeItem(STORED)
+      else localStorage.setItem(STORED, username)
+    } catch {
+      // Nothing to do.
+    }
+    set({ username })
+  },
+}))
+
+const profileLink =
+  /^(?:https?:\/\/)?(?:[\w-]+\.)?chess\.com\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?(?:member|games\/archive|stats(?:\/[a-z]+)*)\/([\w-]+)\/?(?:[/?#].*)?$/i
+
+/** Reads the player from a profile link such as "https://www.chess.com/member/Ada", or a username. */
+export function readPlayer(text: string): string {
+  const typed = text.trim()
+  const name = profileLink.exec(typed)?.[1] ?? typed.replace(/^@/, '')
+  if (/^[\w-]{1,50}$/.test(name)) return name
+  if (/chess\.com\/(?:[a-z-]+\/)?(?:game|live|daily|analysis)/i.test(typed)) {
+    throw new Error('This is a link to one game. Paste the link to your profile, such as chess.com/member/yourname.')
+  }
+  throw new Error('Paste a profile link such as chess.com/member/yourname, or type a username.')
+}
+
 /** Adds a profile after checking that it exists, or removes it with null. */
 export function useSetChessComPlayer() {
   const queryClient = useQueryClient()
+  const { user } = useMe()
+  const setVisitor = useVisitorPlayer((state) => state.setUsername)
   return useMutation({
-    mutationFn: async (username: string | null) => {
-      let name = username?.trim().replace(/^@/, '') ?? null
+    mutationFn: async (profile: string | null) => {
+      let name = profile === null ? null : readPlayer(profile)
       if (name !== null) {
-        if (!/^[\w-]{1,50}$/.test(name)) throw new Error('Enter a Chess.com username, without spaces.')
-        const profile = await get<{ url: string }>(playerUrl(name))
+        const found = await get<{ url: string }>(playerUrl(name))
         // The profile's address has the capitals the player chose.
-        const spelled = profile.url.split('/').at(-1)
+        const spelled = found.url.split('/').at(-1)
         if (spelled?.toLowerCase() === name.toLowerCase()) name = spelled
       }
-      await api<void>('/api/account/chess-com', 'PUT', { username: name })
+      if (user) await api<void>('/api/account/chess-com', 'PUT', { username: name })
+      // With an account, this only clears what the browser kept from before.
+      setVisitor(user ? null : name)
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['me'] }),
     onError: (error) => {

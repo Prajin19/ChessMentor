@@ -1,17 +1,12 @@
 import { useEffect, useRef } from 'react'
-import { errorMarks, type Verdict } from '../analysis/score'
+import { VerdictIcon } from '../../ui/VerdictIcon'
+import type { Verdict } from '../analysis/score'
 import type { GameLine } from './game'
 
 interface MoveListProps {
   line: GameLine
-  verdicts: Verdict[]
+  verdicts: (Verdict | undefined)[]
   onSelect: (ply: number) => void
-}
-
-const markColours: Partial<Record<Verdict, string>> = {
-  inaccuracy: 'text-inaccuracy',
-  mistake: 'text-mistake',
-  blunder: 'text-bad',
 }
 
 export function MoveList({ line, verdicts, onSelect }: MoveListProps) {
@@ -51,24 +46,21 @@ export function MoveList({ line, verdicts, onSelect }: MoveListProps) {
               if (!move) return null
               const isCurrent = line.ply === index + 1
               const verdict = verdicts[index]
-              const mark = verdict && errorMarks[verdict]
               return (
                 <button
                   key={index}
                   type="button"
-                  aria-label={mark ? `${move.san}, ${verdict}` : undefined}
+                  aria-label={verdict ? `${move.san}, ${verdict}` : undefined}
                   aria-current={isCurrent ? 'step' : undefined}
                   onClick={() => onSelect(index + 1)}
-                  className={`h-9 rounded px-2 text-left ${
+                  className={`flex h-9 items-center gap-1.5 rounded px-2 text-left ${
                     isCurrent
                       ? 'bg-gold font-semibold text-canvas'
                       : `hover:bg-raised ${index >= line.ply ? 'text-muted' : ''}`
                   }`}
                 >
                   {move.san}
-                  {mark && (
-                    <span className={`ml-1 font-semibold ${isCurrent ? '' : markColours[verdict]}`}>{mark}</span>
-                  )}
+                  {verdict && <VerdictIcon verdict={verdict} className="size-4" />}
                 </button>
               )
             })}

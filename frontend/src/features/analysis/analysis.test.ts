@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, test, vi } from 'vitest'
-import { emptyLine, formatEngineLine, playMove, type GameLine } from '../game/game'
+import { chessAt, emptyLine, formatEngineLine, playMove, type GameLine } from '../game/game'
 import { reviewedPosition, useAnalysisStore, verdictsFor } from './analysisStore'
+import { classifyMove } from './classify'
 import { Engine, parseInfo, type AnalysisRequest, type EngineWorker } from './engine'
 import { formatScore, judgeMove, winPercent, type Score } from './score'
 
@@ -43,16 +44,17 @@ describe('scores', () => {
 
 describe('verdicts', () => {
   test('grow with the winning chance lost, for either side', () => {
-    expect(judgeMove(cp(0), cp(-20), 'w', false)).toBe('good')
+    expect(judgeMove(cp(0), cp(-10), 'w', false)).toBe('excellent')
+    expect(judgeMove(cp(0), cp(-40), 'w', false)).toBe('good')
     expect(judgeMove(cp(0), cp(-70), 'w', false)).toBe('inaccuracy')
     expect(judgeMove(cp(0), cp(-130), 'w', false)).toBe('mistake')
     expect(judgeMove(cp(0), cp(-300), 'w', false)).toBe('blunder')
     expect(judgeMove(cp(0), cp(300), 'b', false)).toBe('blunder')
-    expect(judgeMove(cp(0), cp(300), 'w', false)).toBe('good')
+    expect(judgeMove(cp(0), cp(300), 'w', false)).toBe('excellent')
   })
 
   test('forgive small slips when already winning, and never blame the best move', () => {
-    expect(judgeMove(cp(1500), cp(1000), 'w', false)).toBe('good')
+    expect(judgeMove(cp(1500), cp(1000), 'w', false)).toBe('excellent')
     expect(judgeMove(cp(0), cp(-300), 'w', true)).toBe('best')
   })
 })
@@ -163,8 +165,8 @@ describe('game review', () => {
     expect(verdictsFor(review, line)).toEqual(['inaccuracy', 'best', 'blunder', 'best'])
     expect(reviewedPosition(review, line)?.score).toEqual({ kind: 'mate', winner: 'b', moves: 0 })
 
-    const changed = playMove({ ...line, ply: 2 }, 'e4')!
-    expect(verdictsFor(review, changed)).toEqual(['inaccuracy', 'best'])
+    const changed = playMove({ ...line, ply: 2 }, 'd4')!
+    expect(verdictsFor(review, changed)).toEqual(['inaccuracy', 'best', undefined])
     expect(reviewedPosition(review, changed)).toBeUndefined()
   })
 
@@ -182,4 +184,49 @@ describe('game review', () => {
     await useAnalysisStore.getState().startReview(lineOf('e4').moves)
     expect(useAnalysisStore.getState()).toMatchObject({ review: null, reviewing: false, failed: true })
   })
+})
+
+describe('categories', () => {
+  const mateBy = (winner: 'w' | 'b'): Score => ({ kind: 'mate', winner, moves: 1 })
+  const judge = (sans: string, uci: string, before: Score, second: Score | undefined, after = before, earlier?: Score, best = uci) =>
+    classifyMove(chessAt(lineOf(...sans.split(' '))), uci, {
+      before: { score: before, best: [best], second },
+      after: { score: after },
+      earlier: earlier && { score: earlier },
+    })
+  const legal = 'e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6'
+
+  test('brilliant is a sound sacrifice that the game was not already won without', () => {
+    expect(judge(legal, 'f3e5', cp(250), cp(60))).toBe('brilliant')
+    expect(judge(legal, 'f3e5', cp(1500), cp(1200))).toBe('best')
+    // The same offer with a bad result.
+    expect(judge(legal, 'f3e5', cp(60), cp(50), cp(-500), cp(60), 'h2h3')).toBe('blunder')
+  })
+
+  test('great is the only good move, unless it was obvious', () => {
+    expect(judge('e4 e5 Qh5 Nc6 Bc4', 'g7g6', cp(0), mateBy('w'))).toBe('great')
+    expect(judge('e4 e5 Qh5 Nc6 Bc4', 'g7g6', cp(0), cp(20))).toBe('best')
+    // Taking back.
+    expect(judge('e4 e5 Nf3 Nc6 Nxe5', 'c6e5', cp(-350), cp(100))).toBe('best')
+  })
+
+  test('miss gives back what the opponent’s mistake offered', () => {
+    const missed = (after: number) => judge('e4 e5 Nf3 Qh4', 'b1c3', cp(910), cp(100), cp(after), cp(30), 'f3h4')
+    expect(missed(40)).toBe('miss')
+    // Still winning, or worse than before the opponent's mistake.
+    expect(missed(300)).toBe('blunder')
+    expect(missed(-300)).toBe('blunder')
+  })
+
+  test('book moves count in any order, and a single legal move is forced', () => {
+    expect(judge('Nf3 Nc6 e4', 'e7e5', cp(30), cp(20))).toBe('book')
+    expect(judge(`${legal} Nxe5 Bxd1 Bxf7+`, 'e8e7', mateBy('w'), undefined)).toBe('forced')
+  })
+})
+
+test('the best move is judged at once, other moves when the engine has seen the result', () => {
+  const line = lineOf('a3', 'h6')
+  const known = { a2a3: { score: cp(0), best: ['h7h6'], second: cp(5), depth: 16 } }
+  expect(verdictsFor(null, line, known)).toEqual([undefined, 'best'])
+  expect(verdictsFor(null, lineOf('a3', 'f6'), known)).toEqual([undefined, undefined])
 })

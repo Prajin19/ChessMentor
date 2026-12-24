@@ -1,8 +1,10 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, signUp, test } from './test'
+import { expect, menu, signUp, test } from './test'
 
 const pages = [
-  ['/', 'Board'],
+  ['/', 'Home'],
+  ['/board', 'Board'],
+  ['/mentor', 'Play the mentor'],
   ['/lessons', 'Lessons'],
   ['/lessons/rook-bishop-queen', 'Rooks, bishops and the queen'],
   ['/openings', 'Openings'],
@@ -18,12 +20,22 @@ const pages = [
   ['/register', 'Create'],
 ] as const
 
-for (const [size, width] of [['laptop', 1280], ['phone', 320]] as const) {
-  test(`every page passes the accessibility checks on a ${size}`, async ({ page }) => {
+// In two halves, so that a busy computer still finishes each one in time.
+const halves = [
+  ['learning', pages.slice(0, 9)],
+  ['account', pages.slice(9)],
+] as const
+const sizes = [
+  ['laptop', 1280],
+  ['phone', 320],
+] as const
+
+for (const [size, width, half, addresses] of sizes.flatMap((item) => halves.map((part) => [...item, ...part] as const))) {
+  test(`the ${half} pages pass the accessibility checks on a ${size}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 720 })
     // The two login pages come last and need a visitor.
     await signUp(page)
-    for (const [address, title] of pages) {
+    for (const [address, title] of addresses) {
       if (address === '/login') await page.context().clearCookies()
       await page.goto(address)
       await expect(page).toHaveTitle(new RegExp(`^${title}.* · ChessMentor$`))
@@ -39,13 +51,15 @@ for (const [size, width] of [['laptop', 1280], ['phone', 320]] as const) {
 
 test('works with the keyboard alone', async ({ page }) => {
   await page.goto('/')
+  // Before the page is drawn there is nothing to move to.
+  await expect(page.getByRole('link', { name: 'Skip to the content' })).toBeAttached()
   await page.keyboard.press('Tab')
   await expect(page.getByRole('link', { name: 'Skip to the content' })).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(page.getByRole('main')).toBeFocused()
 
   // A new page takes the focus, so the next Tab continues there and not in the menu.
-  await page.getByRole('link', { name: 'Lessons' }).focus()
+  await menu(page).getByRole('link', { name: 'Lessons' }).focus()
   await page.keyboard.press('Enter')
   await expect(page).toHaveTitle('Lessons · ChessMentor')
   await expect(page.getByRole('main')).toBeFocused()
@@ -53,7 +67,7 @@ test('works with the keyboard alone', async ({ page }) => {
   await page.keyboard.press('Tab')
   await expect(page.getByRole('main').getByRole('link').first()).toBeFocused()
 
-  await page.goto('/')
+  await page.goto('/board')
   await expect(page.getByRole('button', { name: 'White rook on a1' })).toBeVisible()
   await page.getByRole('link', { name: 'Skip the board' }).focus()
   await page.keyboard.press('Enter')

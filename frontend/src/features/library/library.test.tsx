@@ -1,6 +1,7 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { renderApp } from '../../test/renderApp'
+import { useAnalysisStore } from '../analysis/analysisStore'
 import { useGameStore } from '../game/gameStore'
 
 vi.mock('../analysis/stockfish', () => ({ getEngine: vi.fn() }))
@@ -81,6 +82,8 @@ const fill = (label: string, value: string) =>
 
 let server: ReturnType<typeof startServer>
 beforeEach(() => {
+  // There is no engine here.
+  useAnalysisStore.setState({ showBest: false })
   useGameStore.setState(useGameStore.getInitialState(), true)
   document.cookie = 'XSRF-TOKEN=token-1'
   server = startServer()

@@ -39,6 +39,10 @@ The Coach tab explains mistakes, gives hints and suggests what to practise. It n
 - `explain.ts` holds the sentences, the tips, and the puzzles and lessons each kind of mistake leads to.
 - `node scripts/check-coach.mjs` in `frontend/` compares what `tactics.ts` recognises with the labels Lichess gave the same puzzles, in under a minute.
 
+The board also points out the best move before it is played, with a short reason from `whyBest` in `explain.ts`: the piece slides to its square and back once (`useMovePreview.ts`), and both squares stay marked. With reduced motion there are only the marks. This starts the engine (about 1.8 MB) on the first visit to the board. The "Show best move" switch turns it off, and the browser remembers that. It stays hidden while the Coach tab is open, where the hints ask the player to find the move.
+
+Every move also gets a category with a badge on its square and in the move list, while you play (as long as the best move or the engine is on) and in a game review. `classify.ts` follows the rules Chess.com publishes: the winning chance a move gives away decides between best, excellent (under 2%), good (5%), inaccuracy (10%), mistake (20%) and blunder. Brilliant is a sound piece sacrifice, great is the only good move, and a miss lets the opponent's mistake go unpunished. Chess.com doesn't publish numbers for those three, so ours are our own and the results can differ. The opening moves in `book.ts` count as book moves.
+
 ## Check it
 
 ```powershell
@@ -140,9 +144,17 @@ Each file in `backend/src/main/resources/lessons/` is one course. The backend co
 
 The dashboard at `/progress` has no tables of its own. `GET /api/puzzles/progress` works out the rating history and themes from the latest 100 finished puzzles; lessons, openings and games come from their own endpoints. `suggest` in `frontend/src/features/progress/progress.ts` picks the next step.
 
+## Home page
+
+The home page at `/` is a chess player's desk seen from above, where each object opens a part of the site. `frontend/src/features/home/objects.tsx` draws the objects as SVG and HTML, without image files, and the `.paper` class in `index.css` turns the colours around for anything that lies on paper. The board on the desk shows the game as the player left it. The playing board is at `/board`.
+
+## Playing the mentor
+
+`/mentor` is a game against an opponent of the player's own strength. It starts at the rating the player gives, or the one on their Chess.com profile, and moves after each game. `frontend/src/features/mentor/mentor.ts` decides how it plays: a rating sets how far Stockfish looks ahead and how readily the mentor picks a lesser move, so it errs about as often as people of that rating do. It also plays up to 400 points better while it is losing and up to 200 worse once it is clearly winning, which keeps games close. The ratings are estimates: they were tuned by measuring the winning chance given away per move, not by games against rated people. The rating and the current game are kept in the browser.
+
 ## Chess.com games
 
-A user can add a public Chess.com profile under My games. `frontend/src/features/chesscom/` reads its ratings and games in the visitor's browser from Chess.com's [public API](https://www.chess.com/news/view/published-data-api), which needs no key. The server only remembers the username. Chess.com offers no way to check whose profile it is, and refreshes its data about once a day. `SecurityConfig.java` lists the address the page may read from.
+Anyone can paste the link to a public Chess.com profile under My games, or from the button beside the board. `frontend/src/features/chesscom/` reads its ratings and games in the visitor's browser from Chess.com's [public API](https://www.chess.com/news/view/published-data-api), which needs no key. With an account the server remembers the username, and only that. Without one it stays in the browser. Chess.com offers no way to check whose profile it is, and refreshes its data about once a day. `SecurityConfig.java` lists the address the page may read from.
 
 ## Board shortcuts
 

@@ -1,8 +1,9 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { renderApp } from '../../test/renderApp'
+import { useAnalysisStore } from '../analysis/analysisStore'
 import { useGameStore } from '../game/gameStore'
-import { openingName, readGames, readLine, type ApiGame } from './chesscom'
+import { openingName, readGames, readLine, readPlayer, useVisitorPlayer, type ApiGame } from './chesscom'
 
 vi.mock('../analysis/stockfish', () => ({ getEngine: vi.fn() }))
 
@@ -23,10 +24,16 @@ function game(number: number, white: [string, string], black: [string, string], 
 }
 
 let chessComUsername: string | null
+let loggedIn: boolean
 let saved: unknown[]
 let chessCom: Record<string, unknown>
 
 beforeEach(() => {
+  // There is no engine here.
+  useAnalysisStore.setState({ showBest: false })
+  localStorage.clear()
+  useVisitorPlayer.setState({ username: null })
+  loggedIn = true
   chessComUsername = null
   saved = []
   chessCom = {
@@ -53,6 +60,7 @@ beforeEach(() => {
         return new Response(null, { status: 204 })
       }
       if (path === '/api/auth/me') {
+        if (!loggedIn) return Response.json({ user: null })
         return Response.json({ user: { id: 'u1', email: 'a@example.com', displayName: 'Ada', chessComUsername } })
       }
       return Response.json({ status: 'UP' })
@@ -62,12 +70,12 @@ beforeEach(() => {
 
 async function add(name: string) {
   renderApp('/games/chess-com')
-  fireEvent.change(await screen.findByLabelText('Chess.com username'), { target: { value: name } })
-  fireEvent.click(screen.getByRole('button', { name: 'Add profile' }))
+  fireEvent.change(await screen.findByLabelText('Chess.com profile link'), { target: { value: name } })
+  fireEvent.click(screen.getByRole('button', { name: 'Get my games' }))
 }
 
 test('adds a profile, lists its games and opens one from the player’s side', async () => {
-  await add(' ada-l ')
+  await add(' https://www.chess.com/member/ada-l ')
   const list = await screen.findByRole('list', { name: 'Chess.com games' })
   expect(saved).toEqual([{ username: 'Ada-L' }])
   const rows = within(list).getAllByRole('listitem').map((row) => row.textContent)
@@ -100,7 +108,7 @@ test('does not save a name that Chess.com does not know', async () => {
 
 test('does not send text that can’t be a username', async () => {
   await add('../clubs')
-  expect(await screen.findByText('Enter a Chess.com username, without spaces.')).toBeInTheDocument()
+  expect(await screen.findByText(/^Paste a profile link/)).toBeInTheDocument()
   expect(vi.mocked(fetch).mock.calls.filter(([path]) => String(path).startsWith('https://'))).toEqual([])
 })
 
@@ -119,7 +127,7 @@ test('removes the profile', async () => {
   chessComUsername = 'Ada-L'
   renderApp('/games/chess-com')
   fireEvent.click(await screen.findByRole('button', { name: 'Remove profile' }))
-  expect(await screen.findByLabelText('Chess.com username')).toBeInTheDocument()
+  expect(await screen.findByLabelText('Chess.com profile link')).toBeInTheDocument()
   expect(saved).toEqual([{ username: null }])
 })
 
@@ -132,4 +140,45 @@ test('reads opening names and results', () => {
   const [draw] = readGames([game(1, ['x', 'timevsinsufficient'], ['ADA', 'timeout'])], 'ada')
   expect(draw).toMatchObject({ side: 'black', outcome: 'Drew', opponent: 'x' })
   expect(() => readLine('nonsense [')).toThrow()
+})
+
+test('a visitor pastes a link without an account, from a button beside the board', async () => {
+  loggedIn = false
+  renderApp('/board')
+  fireEvent.click(await screen.findByRole('link', { name: 'Get my games from Chess.com' }))
+  fireEvent.change(await screen.findByLabelText('Chess.com profile link'), { target: { value: 'chess.com/member/ada-l' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Get my games' }))
+  expect(await screen.findByText(/Won against Linus/)).toBeInTheDocument()
+  expect(saved).toEqual([])
+  expect(localStorage.getItem('chessmentor.chess-com')).toBe('Ada-L')
+
+  fireEvent.click(screen.getByRole('button', { name: 'Remove profile' }))
+  expect(await screen.findByLabelText('Chess.com profile link')).toBeInTheDocument()
+  expect(localStorage.getItem('chessmentor.chess-com')).toBeNull()
+})
+
+test('after signing up, the profile from before is filled in', async () => {
+  useVisitorPlayer.setState({ username: 'Ada-L' })
+  renderApp('/games/chess-com')
+  expect(await screen.findByLabelText('Chess.com profile link')).toHaveValue('Ada-L')
+})
+
+test('reads the player from the links people copy', () => {
+  for (const text of [
+    'https://www.chess.com/member/Ada-L',
+    'http://chess.com/member/Ada-L/',
+    'chess.com/member/Ada-L?ref=1',
+    'https://www.chess.com/member/Ada-L/games',
+    'https://www.chess.com/de/member/Ada-L',
+    'https://www.chess.com/games/archive/Ada-L?gameType=live',
+    'https://www.chess.com/stats/live/rapid/Ada-L',
+    '@Ada-L',
+    ' Ada-L ',
+  ]) {
+    expect(readPlayer(text), text).toBe('Ada-L')
+  }
+  expect(() => readPlayer('https://www.chess.com/game/live/123456')).toThrow('link to one game')
+  for (const text of ['https://example.com/member/Ada-L', 'https://notchess.com/member/Ada-L', 'two words', '']) {
+    expect(() => readPlayer(text), text).toThrow('Paste a profile link')
+  }
 })

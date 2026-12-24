@@ -34,7 +34,7 @@ export function GameTitleBar({ line }: { line: BoardLine }) {
             {isPending ? 'Saving…' : isSaved ? 'Saved' : existing ? 'Save changes' : 'Save'}
           </Button>
         ) : (
-          <Link to="/login" state={{ from: '/' }} className={buttonClass('quiet')}>
+          <Link to="/login" state={{ from: '/board' }} className={buttonClass('quiet')}>
             Log in to save
           </Link>
         )}

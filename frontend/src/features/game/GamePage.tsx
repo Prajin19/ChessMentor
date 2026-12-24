@@ -1,9 +1,13 @@
 import { useMemo, useState } from 'react'
-import { Button } from '../../ui/Button'
-import { reviewedPosition, useAnalysisStore, verdictsFor } from '../analysis/analysisStore'
+import { Link } from 'react-router'
+import { Button, buttonClass } from '../../ui/Button'
+import { knownPosition, useAnalysisStore, verdictsFor } from '../analysis/analysisStore'
 import { EnginePanel } from '../analysis/EnginePanel'
 import { EvaluationBar } from '../analysis/EvaluationBar'
-import type { Verdict } from '../analysis/score'
+import { useBestMove } from '../analysis/useBestMove'
+import { useLiveAnalysis } from '../analysis/useLiveAnalysis'
+import { isError, verdictText, type Verdict } from '../analysis/score'
+import { BestMovePanel } from '../coach/BestMovePanel'
 import { CoachPanel } from '../coach/CoachPanel'
 import { GameTitleBar } from '../library/GameTitleBar'
 import { Board } from './Board'
@@ -22,38 +26,36 @@ const steps = [
   { label: 'Last move', path: 'M18 5v14M6 5l8 7-8 7z' },
 ]
 
-const verdictText: Record<Verdict, string> = {
-  best: 'is the best move.',
-  good: 'is a good move.',
-  inaccuracy: 'is an inaccuracy.',
-  mistake: 'is a mistake.',
-  blunder: 'is a blunder.',
-}
-
 /** "2... Qh4 is a mistake. 2... Nf6 was best." */
 function explainMove(line: GameLine, verdict: Verdict, bestMove?: string): string {
   const move = line.moves[line.ply - 1]
   if (!move) return ''
   const before = { ...line, ply: line.ply - 1 }
   const played = formatEngineLine(before, [move.from + move.to + (move.promotion ?? '')])
-  const text = `${played} ${verdictText[verdict]}`
-  if (verdict === 'best' || verdict === 'good' || !bestMove) return text
+  const text = `${played} ${verdictText[verdict]}.`
+  if (!isError(verdict) || !bestMove) return text
   return `${text} ${formatEngineLine(before, [bestMove])} was best.`
 }
 
 export function GamePage() {
   const { line, past, orientation, play, undo, goTo, newGame, load, flip } = useGameStore()
   const review = useAnalysisStore((state) => state.review)
+  const known = useAnalysisStore((state) => state.known)
+  const showBest = useAnalysisStore((state) => state.showBest)
   const [importing, setImporting] = useState(false)
   const [view, setView] = useState<'moves' | 'coach'>('moves')
   useGameShortcuts()
+  // The coach lets the player look for the better move first.
+  const pointsOut = showBest && view !== 'coach'
+  useLiveAnalysis(line, pointsOut)
+  const best = useBestMove(line)
+  const nextMove = pointsOut ? best : undefined
 
   const chess = useMemo(() => chessAt(line), [line])
   const status = describePosition(chess)
-  const verdicts = useMemo(() => verdictsFor(review, line), [review, line])
+  const verdicts = useMemo(() => verdictsFor(review, line, known), [review, line, known])
   const verdict = verdicts[line.ply - 1]
-  // The coach lets the player look for the better move first.
-  const bestMove = view === 'coach' ? undefined : reviewedPosition(review, { ...line, ply: line.ply - 1 })?.best?.[0]
+  const bestMove = view === 'coach' ? undefined : knownPosition(review, known, { ...line, ply: line.ply - 1 })?.best?.[0]
   // Check and results matter more than the verdict on the move that led there.
   const detail = verdict && !chess.isGameOver() ? explainMove(line, verdict, bestMove) : status.detail
   const previous = past.at(-1)
@@ -72,7 +74,14 @@ export function GamePage() {
       <section aria-label="Chessboard" className="flex gap-2 self-start">
         <EvaluationBar line={line} orientation={orientation} />
         <div className="min-w-0 flex-1">
-          <Board chess={chess} lastMove={line.moves[line.ply - 1]} orientation={orientation} onMove={play} />
+          <Board
+            chess={chess}
+            lastMove={line.moves[line.ply - 1]}
+            orientation={orientation}
+            onMove={play}
+            verdict={verdict}
+            preview={nextMove ? { from: nextMove.slice(0, 2), to: nextMove.slice(2, 4) } : undefined}
+          />
         </div>
       </section>
 
@@ -82,6 +91,7 @@ export function GamePage() {
           <p className="mt-1 text-muted">{detail}</p>
         </div>
 
+        <BestMovePanel line={line} hidden={view === 'coach'} />
         <EnginePanel line={line} compact={view === 'coach'} />
 
         <div className="flex min-h-0 flex-col rounded-lg border border-line bg-surface lg:flex-1">
@@ -146,6 +156,9 @@ export function GamePage() {
           <Button aria-label="Import PGN" onClick={() => setImporting(true)}>
             Import
           </Button>
+          <Link to="/games/chess-com" className={`basis-full ${buttonClass('solid')}`}>
+            Get my games from Chess.com
+          </Link>
         </div>
       </section>
 

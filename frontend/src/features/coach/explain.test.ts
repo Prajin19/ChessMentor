@@ -3,7 +3,7 @@ import { describe, expect, test, vi } from 'vitest'
 import type { Review, ReviewedPosition } from '../analysis/analysisStore'
 import type { Score } from '../analysis/score'
 import { emptyLine, playMove, type GameLine } from '../game/game'
-import { describeWin, explainMove, hintsFor, practiceFor } from './explain'
+import { describeWin, explainMove, hintsFor, practiceFor, whyBest } from './explain'
 import { bestCapture, findTactic, threatenedPiece } from './tactics'
 import { Chess } from 'chess.js'
 
@@ -122,4 +122,16 @@ test('practice counts only the chosen side’s mistakes', () => {
   }
   expect(practiceFor(review, line, 'b')).toEqual({ mistakes: 1, points: [{ pattern: 'hangingPiece', plies: [4] }] })
   expect(practiceFor(review, line, 'w')).toEqual({ mistakes: 1, points: [{ pattern: 'hangingPiece', plies: [5] }] })
+})
+
+test.each([
+  ['', at(30, 'e2e4'), 'It takes space in the centre with a pawn.'],
+  ['e4 e5', at(30, 'g1f3'), 'It brings the knight from g1 into play.'],
+  ['e4 e5 Nf3', at(30, 'b8c6'), 'It saves the pawn on e5, which was in danger.'],
+  ['e4 e5 Nf3 Nc6 Bc4 Bc5', at(30, 'e1g1'), 'It brings the king to safety and a rook into play.'],
+  ['e4 d5', at(30, 'e4d5'), 'It takes a pawn.'],
+  ['e4 e5 Qh5 Nc6 Bc4 Nf6', mate('w', 1, 'h5f7'), 'It leads to checkmate in 1 move.'],
+  ['e4 e5', at(30, 'a2a3'), 'There is nothing to win right away. The engine likes this move best for the moves to come.'],
+])('says why the best move is good after "%s"', (sans, position, reason) => {
+  expect(whyBest(sans ? lineOf(sans) : emptyLine, position)).toBe(reason)
 })

@@ -16,7 +16,7 @@ const click = async (name: string) => fireEvent.click(await screen.findByRole('b
 beforeEach(() => {
   localStorage.clear()
   useGameStore.setState(useGameStore.getInitialState(), true)
-  useAnalysisStore.setState(useAnalysisStore.getInitialState(), true)
+  useAnalysisStore.setState({ ...useAnalysisStore.getInitialState(), showBest: false }, true)
   useCoachStore.setState(useCoachStore.getInitialState(), true)
   analyse.mockReset()
   analyse.mockImplementation(async ({ moves }) =>

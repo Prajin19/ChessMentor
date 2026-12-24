@@ -1,8 +1,8 @@
 import { Chess, type Color, type PieceSymbol } from 'chess.js'
 import { verdictsFor, type Review, type ReviewedPosition } from '../analysis/analysisStore'
-import { judgeMove, winPercent, type Score, type Verdict } from '../analysis/score'
+import { isError, judgeMove, verdictText, winPercent, type Score, type Verdict } from '../analysis/score'
 import { chessAt, formatEngineLine, toUci, type GameLine } from '../game/game'
-import { findTactic, fromUci, other, threatenedPiece, values, type Tactic, type TacticKind } from './tactics'
+import { bestCapture, findTactic, fromUci, other, threatenedPiece, values, type Tactic, type TacticKind } from './tactics'
 
 export type Pattern = TacticKind | 'badTrade' | 'draw' | 'castling'
 
@@ -106,6 +106,11 @@ export const patterns: Record<Pattern, PatternInfo> = {
   },
 }
 
+const praise: Partial<Record<Verdict, string[]>> = {
+  brilliant: ['It offers a piece, and taking it doesn’t help the opponent.'],
+  great: ['It was the only move that keeps the position this good.'],
+}
+
 const sides: Record<Color, string> = { w: 'White', b: 'Black' }
 const pieceNames: Record<PieceSymbol, string> = {
   p: 'pawn',
@@ -116,7 +121,6 @@ const pieceNames: Record<PieceSymbol, string> = {
   k: 'king',
 }
 const numbers = ['no', 'a', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight']
-const isError = (verdict: Verdict) => verdict === 'inaccuracy' || verdict === 'mistake' || verdict === 'blunder'
 
 function join(parts: string[]): string {
   return parts.length < 2 ? (parts[0] ?? '') : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`
@@ -211,7 +215,7 @@ export function explainMove(
   line: GameLine,
   before: ReviewedPosition,
   after: ReviewedPosition,
-  review: Review | null = null,
+  shown?: Verdict,
 ): Explanation {
   const start = { ...line, ply: line.ply - 1 }
   const chessBefore = chessAt(start)
@@ -224,21 +228,18 @@ export function explainMove(
   const bestUci = before.best?.[0]
   // The verdict on screen wins, so the coach never argues with it.
   const verdict =
-    verdictsFor(review, line)[line.ply - 1] ?? judgeMove(before.score, after.score, mover, uci === bestUci)
+    shown ?? judgeMove(before.score, after.score, mover, uci === bestUci)
   const text = notation(start, [uci])
-  const titles: Record<Verdict, string> = {
-    best: `${text} is the best move`,
-    good: `${text} is a good move`,
-    inaccuracy: `${text} is an inaccuracy`,
-    mistake: `${text} is a mistake`,
-    blunder: `${text} is a blunder`,
-  }
-  const title = titles[verdict]
+  const title = `${text} ${verdictText[verdict]}`
   const chance = tacticFor(before, chessBefore.fen(), mover)
 
   if (!isError(verdict)) {
     if (chessAfter.isCheckmate()) return { verdict, title, reasons: ['It’s checkmate.'] }
-    if (verdict === 'best' && chance) return { verdict, title, reasons: [describeChance(chance, us, true)] }
+    if (verdict === 'book') return { verdict, title, reasons: ['It is a well-known way to start a game.'] }
+    if (verdict === 'forced') return { verdict, title, reasons: ['There was nothing else to play.'] }
+    const special = praise[verdict] ?? []
+    if (uci === bestUci && chance) return { verdict, title, reasons: [...special, describeChance(chance, us, true)] }
+    if (special.length > 0) return { verdict, title, reasons: special }
     return {
       verdict,
       title,
@@ -331,6 +332,34 @@ function describeChance(tactic: Tactic, side: string, taken: boolean): string {
   return taken ? `It wins ${win}.` : `${side} could have won ${win}.`
 }
 
+const home: Partial<Record<PieceSymbol, string[]>> = {
+  n: ['b1', 'g1', 'b8', 'g8'],
+  b: ['c1', 'f1', 'c8', 'f8'],
+}
+
+/** Why the best move is good, in a sentence. Only says what can be checked on the board. */
+export function whyBest(line: GameLine, position: ReviewedPosition): string {
+  const best = position.best?.[0]
+  if (!best) return ''
+  const chess = chessAt(line)
+  const side = chess.turn()
+  const wasInCheck = chess.isCheck()
+  const tactic = tacticFor(position, chess.fen(), side)
+  if (tactic) return describeChance(tactic, sides[side], true)
+
+  const danger = threatenedPiece(chess.fen())
+  const move = chess.move(fromUci(best))
+  const piece = pieceNames[move.piece]
+  if (wasInCheck) return 'It gets the king out of check in the best way.'
+  if (danger && !bestCapture(chess)) return `It saves the ${pieceNames[danger.piece]} on ${danger.square}, which was in danger.`
+  if (move.san.startsWith('O-O')) return 'It brings the king to safety and a rook into play.'
+  if (move.captured) return `It takes a ${pieceNames[move.captured]}.`
+  if (chess.isCheck()) return `It gives check with the ${piece}.`
+  if (home[move.piece]?.includes(move.from) && line.ply < 30) return `It brings the ${piece} from ${move.from} into play.`
+  if (move.piece === 'p' && /^[de][45]$/.test(move.to) && line.ply < 20) return 'It takes space in the centre with a pawn.'
+  return 'There is nothing to win right away. The engine likes this move best for the moves to come.'
+}
+
 /** From a nudge to nearly the answer: the idea first, then the piece to move. */
 export function hintsFor(line: GameLine, position: ReviewedPosition): string[] {
   const chess = chessAt(line)
@@ -370,10 +399,10 @@ export function practiceFor(review: Review, line: GameLine, side: Color): { poin
   const found = new Map<Pattern, number[]>()
   let mistakes = 0
   verdictsFor(review, line).forEach((verdict, index) => {
-    if (!isError(verdict) || (index % 2 === 0 ? 'w' : 'b') !== side) return
+    if (!verdict || !isError(verdict) || (index % 2 === 0 ? 'w' : 'b') !== side) return
     mistakes++
     const ply = index + 1
-    const { pattern } = explainMove({ ...line, ply }, review.positions[index]!, review.positions[ply]!, review)
+    const { pattern } = explainMove({ ...line, ply }, review.positions[index]!, review.positions[ply]!, verdict)
     if (pattern) found.set(pattern, [...(found.get(pattern) ?? []), ply])
   })
   const points = [...found].map(([pattern, plies]) => ({ pattern, plies }))

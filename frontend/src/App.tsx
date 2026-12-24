@@ -10,9 +10,11 @@ import { SettingsPage } from './features/account/SettingsPage'
 import { ChessComPage } from './features/chesscom/ChessComPage'
 import { GamePage } from './features/game/GamePage'
 import { HealthStatus } from './features/health/HealthStatus'
+import { HomePage } from './features/home/HomePage'
 import { LessonPage } from './features/lessons/LessonPage'
 import { LessonsPage } from './features/lessons/LessonsPage'
 import { GamesPage } from './features/library/GamesPage'
+import { MentorPage } from './features/mentor/MentorPage'
 import { OpeningPage } from './features/openings/OpeningPage'
 import { OpeningsPage } from './features/openings/OpeningsPage'
 import { ProgressPage } from './features/progress/ProgressPage'
@@ -40,7 +42,9 @@ export default function App() {
       </header>
       <main ref={main} id="main" tabIndex={-1} className="flex-1 px-4 pb-6 outline-none lg:px-8">
         <Routes>
-          <Route path="/" element={<GamePage />} />
+          <Route path="/" element={<HomePage />} />
+          <Route path="/board" element={<GamePage />} />
+          <Route path="/mentor" element={<MentorPage />} />
           <Route path="/lessons" element={<LessonsPage />} />
           <Route path="/lessons/:slug" element={<LessonPage />} />
           <Route path="/openings" element={<OpeningsPage />} />
@@ -87,22 +91,20 @@ function useNewPage(main: RefObject<HTMLElement | null>) {
 function MainMenu() {
   const { user } = useMe()
   const pages = [
-    { to: '/', label: 'Board' },
+    { to: '/board', label: 'Board' },
+    { to: '/mentor', label: 'Mentor' },
     { to: '/lessons', label: 'Lessons' },
     { to: '/openings', label: 'Openings' },
     { to: '/puzzles', label: 'Puzzles' },
-    ...(user
-      ? [
-          { to: '/games', label: 'My games' },
-          { to: '/progress', label: 'Progress' },
-        ]
-      : []),
+    // Saved games need an account, games from Chess.com don't.
+    { to: user ? '/games' : '/games/chess-com', label: 'My games' },
+    ...(user ? [{ to: '/progress', label: 'Progress' }] : []),
   ]
   return (
     <nav
       aria-label="Main"
-      // Six links don't fit in one row on a phone, so they make two even rows.
-      className={`order-3 -mx-1.5 w-full sm:-mx-3 sm:flex lg:order-1 lg:mx-0 lg:w-auto ${user ? 'grid grid-cols-3' : 'flex'}`}
+      // The links don't fit in one row on a phone, so they make two.
+      className="order-3 -mx-1.5 grid w-full grid-cols-3 sm:-mx-3 sm:flex lg:order-1 lg:mx-0 lg:w-auto"
     >
       {pages.map(({ to, label }) => (
         <NavLink

@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react'
+import { act, fireEvent, screen } from '@testing-library/react'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { useAnalysisStore } from '../analysis/analysisStore'
 import type { AnalysisRequest, EngineLine } from '../analysis/engine'
@@ -31,7 +31,8 @@ function type(move: string) {
 
 beforeEach(() => {
   analyse.mockReset()
-  useAnalysisStore.setState(useAnalysisStore.getInitialState(), true)
+  // Only the tests about it need the best move, and the engine it takes.
+  useAnalysisStore.setState({ ...useAnalysisStore.getInitialState(), showBest: false }, true)
   useGameStore.setState(useGameStore.getInitialState(), true)
   // Visitors without an account can use the whole board.
   vi.stubGlobal('fetch', vi.fn(async () => Response.json({ user: null })))
@@ -176,4 +177,64 @@ test('keeps the import window open on a bad PGN, and undo restores a replaced ga
   expect(button('e5')).toBeInTheDocument()
   fireEvent.click(button('Undo'))
   expect(pieceOn('d4')).toBe('wP')
+})
+
+test('points out the best move before it is played, and remembers when that is turned off', async () => {
+  analyse.mockImplementation(async ({ moves }) => [
+    { score: { kind: 'cp', value: 30 }, depth: 16, moves: moves.length === 0 ? ['e2e4', 'e7e5'] : ['g8f6'] },
+  ])
+  const toggle = screen.getByRole('switch', { name: 'Show best move' })
+  fireEvent.click(toggle)
+  expect(await screen.findByText('1. e4')).toBeInTheDocument()
+  for (const name of ['e2', 'e4']) expect(square(name).innerHTML + square(name).outerHTML).toContain('31, 107, 69')
+  expect(screen.getByText('It takes space in the centre with a pawn.')).toBeInTheDocument()
+  expect(analyse).toHaveBeenCalledWith(expect.objectContaining({ lineCount: 2 }))
+  // The evaluation stays away until the engine itself is on.
+  expect(screen.queryByRole('img', { name: /Evaluation/ })).not.toBeInTheDocument()
+
+  type('d4')
+  expect(await screen.findByText('1... Nf6')).toBeInTheDocument()
+  expect(screen.getByText('It brings the knight from g8 into play.')).toBeInTheDocument()
+  // The move just played gets its category, in words and with a badge on the board and in the list.
+  expect(await screen.findByText('1. d4 is a book move.')).toBeInTheDocument()
+  expect(button('d4, book')).toBeInTheDocument()
+  expect(document.querySelectorAll('[data-verdict="book"]')).toHaveLength(2)
+
+  fireEvent.click(button('Coach'))
+  expect(screen.queryByText('1... Nf6')).not.toBeInTheDocument()
+  expect(screen.getByText(/Hidden while the coach is open/)).toBeInTheDocument()
+
+  expect(localStorage.getItem('chessmentor.show-best-move')).toBe('on')
+  fireEvent.click(toggle)
+  expect(localStorage.getItem('chessmentor.show-best-move')).toBe('off')
+})
+
+test('waits until the engine is sure, and does not search a reviewed game again', async () => {
+  analyse.mockImplementation(({ onUpdate }) => {
+    onUpdate?.([{ score: { kind: 'cp', value: 30 }, depth: 4, moves: ['a2a3'] }])
+    return new Promise(() => {})
+  })
+  fireEvent.click(screen.getByRole('switch', { name: 'Show best move' }))
+  expect(screen.getByText('Looking for the best move…')).toBeInTheDocument()
+  expect(screen.queryByText('1. a3')).not.toBeInTheDocument()
+
+  type('e4')
+  analyse.mockClear()
+  const { line } = useGameStore.getState()
+  const position = { score: { kind: 'cp' as const, value: 30 }, best: ['c7c5'] }
+  act(() => useAnalysisStore.setState({ review: { moves: line.moves, positions: [position, position] } }))
+  expect(screen.getByText('1... c5')).toBeInTheDocument()
+  expect(analyse).not.toHaveBeenCalled()
+})
+
+test('goes back to judge a move that was played faster than the engine could follow', async () => {
+  // The first search never gets anywhere before it is cancelled.
+  analyse.mockImplementationOnce(() => new Promise(() => {}))
+  analyse.mockImplementation(async ({ moves }) => [
+    { score: { kind: 'cp', value: moves.length === 1 ? 0 : 600 }, depth: 16, moves: [moves.length === 1 ? 'g8f6' : 'd2d4'] },
+  ])
+  type('a3')
+  fireEvent.click(screen.getByRole('switch', { name: 'Show best move' }))
+  type('g5')
+  expect(await screen.findByText('1... g5 is a blunder. 1... Nf6 was best.')).toBeInTheDocument()
 })

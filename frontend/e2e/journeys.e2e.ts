@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { emailsTo } from './mail'
-import { expect, password, play, signUp, test } from './test'
+import { expect, menu, password, play, signUp, test } from './test'
 
 test('sign up, log out, mistype the password, log in', async ({ page, problems }) => {
   const email = await signUp(page)
@@ -23,7 +23,7 @@ test('sign up, log out, mistype the password, log in', async ({ page, problems }
 
 test('play, analyse with Stockfish, save and reopen a game', async ({ page }) => {
   await signUp(page)
-  await page.goto('/')
+  await page.goto('/board')
   await play(page, 'e4', 'e5', 'Nf3')
   await page.getByRole('region', { name: 'Engine analysis' }).getByRole('switch').click()
   await expect(page.getByRole('list', { name: 'Best lines' }).getByRole('listitem').first()).toBeVisible({ timeout: 30_000 })
@@ -31,13 +31,15 @@ test('play, analyse with Stockfish, save and reopen a game', async ({ page }) =>
   await page.getByRole('button', { name: 'Save', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Saved' })).toBeVisible()
   await page.reload()
-  await page.getByRole('link', { name: 'My games' }).click()
+  await menu(page).getByRole('link', { name: 'My games' }).click()
   await page.getByRole('button', { name: 'Open Your game' }).click()
   await expect(page.getByRole('region', { name: 'Game', exact: true })).toContainText('Nf3')
 })
 
 test('the coach explains a mistake and suggests practice, without an account', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/board')
+  // With it on, the coach may know the answer before the button is there.
+  await page.getByRole('switch', { name: 'Show best move' }).click()
   await play(page, 'e4', 'e5', 'Qh5', 'Nc6', 'Bc4', 'Nf6')
   await page.getByRole('button', { name: 'Coach' }).click()
   await page.getByRole('button', { name: 'Explain 3... Nf6' }).click()
@@ -55,10 +57,10 @@ test('the coach explains a mistake and suggests practice, without an account', a
 
 test('a finished puzzle appears on the progress page', async ({ page }) => {
   await signUp(page)
-  await page.getByRole('link', { name: 'Puzzles' }).click()
+  await menu(page).getByRole('link', { name: 'Puzzles' }).click()
   await page.getByRole('button', { name: 'Show solution' }).click()
   await expect(page.getByRole('button', { name: /Next puzzle/ })).toBeVisible()
-  await page.getByRole('link', { name: 'Progress' }).click()
+  await menu(page).getByRole('link', { name: 'Progress' }).click()
   await expect(page.getByText('0 of your last 1')).toBeVisible()
 })
 
@@ -70,7 +72,7 @@ test('lesson progress is kept', async ({ page }) => {
   await play(page, 'Ra7')
   await page.getByRole('button', { name: 'Continue' }).click()
   await expect(page.getByRole('heading', { name: 'The bishop' })).toBeVisible()
-  await page.getByRole('link', { name: 'Progress' }).click()
+  await menu(page).getByRole('link', { name: 'Progress' }).click()
   await expect(page.getByText('You have done 2 of')).toBeVisible()
 })
 
@@ -96,6 +98,8 @@ test('forget the password and choose a new one from the email', async ({ page })
   await page.getByRole('button', { name: 'Log out' }).click()
   await page.getByRole('link', { name: 'Log in' }).click()
   await page.getByRole('link', { name: 'Forgot your password?' }).click()
+  // The login page has an email field too.
+  await expect(page.getByRole('heading', { name: 'Reset your password' })).toBeVisible()
   await page.getByLabel('Email').fill(email)
   await page.getByRole('button', { name: 'Email me a link' }).click()
   await expect(page.getByText('an email with a link is on its way')).toBeVisible()
@@ -154,11 +158,20 @@ test('add a Chess.com profile and open one of its games', async ({ page }) => {
   await page.route('https://api.chess.com/**', (route) =>
     route.fulfill({ json: answers[route.request().url()], headers: { 'access-control-allow-origin': '*' } }),
   )
+  // Works for a visitor, straight from the board.
+  await page.goto('/board')
+  await page.getByRole('link', { name: 'Get my games from Chess.com' }).click()
+  await page.getByLabel('Chess.com profile link').fill('https://www.chess.com/member/ada')
+  await page.getByRole('button', { name: 'Get my games' }).click()
+  await expect(page.getByText('Won against Grace')).toBeVisible()
+  await page.reload()
+  await expect(page.getByText('Won against Grace')).toBeVisible()
+
   await signUp(page)
-  await page.getByRole('link', { name: 'My games' }).click()
-  await page.getByRole('link', { name: 'Chess.com' }).click()
-  await page.getByLabel('Chess.com username').fill('ada')
-  await page.getByRole('button', { name: 'Add profile' }).click()
+  await menu(page).getByRole('link', { name: 'My games' }).click()
+  await page.getByRole('link', { name: 'Chess.com', exact: true }).click()
+  await expect(page.getByLabel('Chess.com profile link')).toHaveValue('Ada')
+  await page.getByRole('button', { name: 'Get my games' }).click()
   await expect(page.getByText('Won against Grace')).toBeVisible()
   await expect(page.getByLabel('Ratings')).toContainText('1204')
   const { violations } = await new AxeBuilder({ page }).analyze()
@@ -169,4 +182,66 @@ test('add a Chess.com profile and open one of its games', async ({ page }) => {
   // The profile is still there after a new visit.
   await page.goto('/games/chess-com')
   await expect(page.getByText('Won against Grace')).toBeVisible()
+})
+
+test('the board points out the best move before it is played', async ({ page }) => {
+  await page.goto('/board')
+  await play(page, 'e4', 'e5', 'Qh5', 'Nc6', 'Bc4', 'Nf6')
+  const best = page.getByRole('region', { name: 'Best move' })
+  await expect(best).toContainText('4. Qxf7#', { timeout: 30_000 })
+  await expect(best).toContainText('It leads to checkmate in 1 move.')
+  const ring = /31, 107, 69/
+  const [from, to] = ['h5', 'f7'].map((square) => page.locator(`[data-square="${square}"] > div`))
+  await expect(from!).toHaveCSS('box-shadow', ring)
+  await expect(to!).toHaveCSS('box-shadow', ring)
+
+  // The queen visits f7 and comes home, without the move being played.
+  const queen = page.getByRole('img', { name: 'White queen on h5' })
+  const away = async () => {
+    const [a, b] = [await queen.boundingBox(), await to!.boundingBox()]
+    return Math.hypot(a!.x - b!.x, a!.y - b!.y)
+  }
+  await expect.poll(away, { intervals: [50] }).toBeLessThan(5)
+  await expect.poll(away).toBeGreaterThan(100)
+  await expect(best).toContainText('4. Qxf7#')
+
+  // The move that allowed this is marked on its square and in the list.
+  await expect(page.locator('[data-verdict="blunder"]').first()).toBeVisible({ timeout: 15_000 })
+
+  await best.getByRole('switch').click()
+  await expect(from!).not.toHaveCSS('box-shadow', ring)
+  // The choice survives a new visit.
+  await page.reload()
+  await expect(best.getByRole('switch')).not.toBeChecked()
+})
+
+test('the things on the desk open the parts of the site', async ({ page }) => {
+  await page.goto('/')
+  const desk = page.getByRole('navigation', { name: 'On the desk' })
+  await desk.getByRole('link', { name: /^Openings/ }).click()
+  await expect(page).toHaveTitle('Openings · ChessMentor')
+  await page.goBack()
+  await desk.getByRole('link', { name: /^Board/ }).focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('button', { name: 'White pawn on e2' })).toBeVisible()
+})
+
+test('play the mentor, take a move back, and go on after a reload', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Play the mentor' }).click()
+  await page.getByRole('button', { name: /^Regular/ }).click()
+  await page.getByRole('button', { name: 'Start the game' }).click()
+  await play(page, 'e4')
+  // The real engine answers.
+  await expect(page.getByText(/^The mentor played/)).toBeVisible()
+  await play(page, 'd4')
+  await expect(page.getByRole('list', { name: 'Moves' }).getByRole('button')).toHaveCount(4)
+  const { violations } = await new AxeBuilder({ page }).analyze()
+  expect(violations.map(({ id }) => id)).toEqual([])
+
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'White pawn on d4' })).toBeVisible()
+  await page.getByRole('button', { name: 'Take back' }).click()
+  await expect(page.getByRole('button', { name: 'White pawn on d2' })).toBeVisible()
+  await expect(page.getByText('this game won’t change your level')).toBeVisible()
 })
