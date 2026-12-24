@@ -19,19 +19,13 @@ function csrfToken(): string | undefined {
 async function send(path: string, init?: RequestInit): Promise<Response> {
   try {
     return await fetch(path, init)
-  } catch (error) {
-    if (init?.signal?.aborted) throw error
+  } catch {
     throw new ApiError(0, unreachable)
   }
 }
 
 /** Returns the response once it is known to be successful. Throws an ApiError otherwise. */
-export async function request(
-  path: string,
-  method = 'GET',
-  body?: unknown,
-  signal?: AbortSignal,
-): Promise<Response> {
+async function request(path: string, method = 'GET', body?: unknown): Promise<Response> {
   const headers: Record<string, string> = {}
   if (body !== undefined) headers['Content-Type'] = 'application/json'
   if (method !== 'GET') {
@@ -44,7 +38,6 @@ export async function request(
     method,
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
-    signal,
   })
   if (response.ok) return response
 

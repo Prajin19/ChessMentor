@@ -42,10 +42,6 @@ export default async function startApp() {
         POSTGRES_USER: 'e2e',
         POSTGRES_PASSWORD: 'e2e',
         POSTGRES_DB: 'e2e',
-        // The coach stays off, so tests never spend money.
-        ANTHROPIC_API_KEY: '',
-        ANTHROPIC_PROFILE: '',
-        ANTHROPIC_AUTH_TOKEN: '',
       },
     },
   )

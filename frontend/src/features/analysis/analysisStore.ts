@@ -9,7 +9,8 @@ const REVIEW_LIMIT = 'nodes 100000'
 
 export interface ReviewedPosition {
   score: Score
-  bestMove?: string
+  /** The best play from here in engine notation. Missing once the game is over. */
+  best?: string[]
 }
 
 export interface Review {
@@ -71,7 +72,7 @@ export const useAnalysisStore = create<AnalysisStore>()((set) => ({
             signal: run.signal,
           })
           if (!best) throw new Error('The engine returned no evaluation.')
-          positions.push({ score: best.score, bestMove: best.moves[0] })
+          positions.push({ score: best.score, best: best.moves })
         }
         set({ review: { moves, positions: [...positions] } })
       }
@@ -109,7 +110,7 @@ export function verdictsFor(review: Review | null, line: GameLine): Verdict[] {
     if (!before || !after) break
     const [played] = toUci({ moves: line.moves.slice(index, index + 1), ply: 1 })
     verdicts.push(
-      judgeMove(before.score, after.score, index % 2 === 0 ? 'w' : 'b', played === before.bestMove),
+      judgeMove(before.score, after.score, index % 2 === 0 ? 'w' : 'b', played === before.best?.[0]),
     )
   }
   return verdicts

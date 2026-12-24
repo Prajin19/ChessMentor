@@ -6,7 +6,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.util.UUID;
 
-import com.chessmentor.coach.FakeCoachClient;
 import jakarta.servlet.http.Cookie;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -18,11 +17,10 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 /**
  * Starts the whole application against a real PostgreSQL container. Tests that extend this
- * share one running copy, which keeps the suite fast. The AI service is always replaced,
- * so tests never spend money.
+ * share one running copy, which keeps the suite fast.
  */
-@Import({ TestcontainersConfiguration.class, FakeCoachClient.class })
-@SpringBootTest(properties = { "chessmentor.coach.daily-limit=3", "chessmentor.coach.total-daily-limit=1000" })
+@Import(TestcontainersConfiguration.class)
+@SpringBootTest
 @AutoConfigureMockMvc
 public abstract class IntegrationTest {
 

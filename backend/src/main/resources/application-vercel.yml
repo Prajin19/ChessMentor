@@ -1,0 +1,14 @@
+# Used on Vercel together with the production settings. See "On Vercel" in README.md.
+spring:
+  datasource:
+    # Neon's Vercel integration sets these. The direct address, because Flyway's lock doesn't
+    # work through the pooled one. The database's certificate is checked.
+    url: jdbc:postgresql://${PGHOST_UNPOOLED}:5432/${PGDATABASE}?sslmode=verify-full&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory&reWriteBatchedInserts=true
+    username: ${PGUSER}
+    password: ${PGPASSWORD}
+    hikari:
+      # An idle Neon database needs a moment to wake up.
+      connection-timeout: 15000
+      # Vercel may run several copies of the app, and they share the database's connections.
+      maximum-pool-size: 5
+      minimum-idle: 1

@@ -31,17 +31,13 @@ Open http://localhost:5174. The page shows whether the API and database are up.
 | Backend | 8080 |
 | PostgreSQL | 5434 |
 
-## Turn on the AI coach
+## The coach
 
-The coach uses Claude, which is billed by use. Everything else works without it.
+The Coach tab explains mistakes, gives hints and suggests what to practise. It needs no account, API key or outside service: Stockfish finds the moves in the visitor's browser, and `frontend/src/features/coach/` turns them into words.
 
-1. Create an API key at https://platform.claude.com and add some credit there.
-2. Copy `.env.example` to `.env` and put the key after `ANTHROPIC_API_KEY=`. Git ignores `.env`; never put the key anywhere else.
-3. Restart the backend.
-
-Developers with the `ant` command-line tool can run `ant auth login` instead and set `ANTHROPIC_PROFILE=default` in the shell that runs the backend.
-
-`.env` also sets the model and the daily limits, per user and for everyone together. The default model, Claude Opus 5.6, needs 30-day data retention on the Anthropic account. Anthropic receives the position, the engine's analysis and the player's question, but no name or email address.
+- `tactics.ts` works out what a line of moves wins and how: a fork, a skewer, an unprotected piece and so on. It only names what it can check on the board.
+- `explain.ts` holds the sentences, the tips, and the puzzles and lessons each kind of mistake leads to.
+- `node scripts/check-coach.mjs` in `frontend/` compares what `tactics.ts` recognises with the labels Lichess gave the same puzzles, in under a minute.
 
 ## Check it
 
@@ -81,10 +77,18 @@ The app then answers on http://localhost:8081, for that machine only. Put an HTT
 |---|---|
 | `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | The database |
 | `SPRING_DATASOURCE_URL` | Instead of the first three, if the database needs encryption: `jdbc:postgresql://host:5432/name?sslmode=require` |
-| `ANTHROPIC_API_KEY` | Optional, turns on the coach |
 | `PORT` | Only if the service doesn't set it itself |
 
-Run a single copy of the app: the limits on logins and sign-ups are kept in its memory.
+**On Vercel.** Vercel builds the `Dockerfile` by itself. `vercel.json` picks Singapore; keep the database in the same region. Connect a Neon database to the project, which sets the `PG...` values, and add:
+
+| Setting | Value |
+|---|---|
+| `SPRING_PROFILES_ACTIVE` | `production,vercel` |
+| `PORT` | `8080` |
+
+After 5 minutes without visitors Vercel stops the app, so the next visitor waits while it starts. Vercel may also run several copies when it is busy, and each counts login attempts by itself.
+
+Elsewhere, run a single copy of the app: the limits on logins and sign-ups are kept in its memory.
 
 **Back up the database** regularly, for example once a day:
 
@@ -94,7 +98,7 @@ docker compose -f docker-compose.production.yml exec postgres pg_dump -U chessme
 
 ## Database changes
 
-Add a new file such as `backend/src/main/resources/db/migration/V6__add_goals.sql`. Flyway runs it at startup. Never edit a migration that has already been shared. `V1__accounts_and_games.sql` creates the users, games and login session tables, `V2__coach_usage.sql` counts coach answers, `V3__puzzles.sql` holds puzzles and each user's attempts, `V4__lessons.sql` holds lessons and each user's progress, and `V5__openings.sql` holds opening lines and each user's review schedule.
+Add a new file such as `backend/src/main/resources/db/migration/V6__add_goals.sql`. Flyway runs it at startup. Never edit a migration that has already been shared. `V1__accounts_and_games.sql` creates the users, games and login session tables, `V2__coach_usage.sql` belongs to an earlier coach and is no longer used, `V3__puzzles.sql` holds puzzles and each user's attempts, `V4__lessons.sql` holds lessons and each user's progress, and `V5__openings.sql` holds opening lines and each user's review schedule.
 
 ## Puzzles
 

@@ -19,8 +19,17 @@ RUN sh mvnw -q -B -ntp package -DskipTests && mv target/*.jar app.jar
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 RUN useradd --system --no-create-home chessmentor
-COPY --from=backend /src/app.jar ./
+COPY --from=backend /src/app.jar /tmp/
+# Starts the app once without a database and remembers the classes it loads. Later starts
+# read them from this file, which is much faster.
+RUN java -Djarmode=tools -jar /tmp/app.jar extract --destination . \
+  && rm /tmp/app.jar \
+  && java -XX:ArchiveClassesAtExit=app.jsa -Dspring.context.exit=onRefresh -jar app.jar \
+    --spring.flyway.enabled=false \
+    --spring.jpa.hibernate.ddl-auto=none \
+    --spring.jpa.properties.hibernate.boot.allow_jdbc_metadata_access=false \
+    --spring.jpa.database-platform=org.hibernate.dialect.PostgreSQLDialect
 USER chessmentor
 ENV SPRING_PROFILES_ACTIVE=production
 EXPOSE 8080
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=70", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-XX:SharedArchiveFile=app.jsa", "-XX:MaxRAMPercentage=70", "-jar", "app.jar"]

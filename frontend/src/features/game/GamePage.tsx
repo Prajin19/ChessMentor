@@ -52,7 +52,8 @@ export function GamePage() {
   const status = describePosition(chess)
   const verdicts = useMemo(() => verdictsFor(review, line), [review, line])
   const verdict = verdicts[line.ply - 1]
-  const bestMove = reviewedPosition(review, { ...line, ply: line.ply - 1 })?.bestMove
+  // The coach lets the player look for the better move first.
+  const bestMove = view === 'coach' ? undefined : reviewedPosition(review, { ...line, ply: line.ply - 1 })?.best?.[0]
   // Check and results matter more than the verdict on the move that led there.
   const detail = verdict && !chess.isGameOver() ? explainMove(line, verdict, bestMove) : status.detail
   const previous = past.at(-1)
@@ -116,7 +117,7 @@ export function GamePage() {
               ))}
             </div>
           </div>
-          {view === 'coach' && <CoachPanel line={line} />}
+          {view === 'coach' && <CoachPanel line={line} side={orientation} onGoTo={goTo} />}
           {view === 'moves' && (
             <>
               <MoveList line={line} verdicts={verdicts} onSelect={goTo} />

@@ -30,22 +30,6 @@ spring:
       # Flyway creates these tables.
       initialize-schema: never
 
-chessmentor:
-  coach:
-    # Get a key at https://platform.claude.com. The coach is off without credentials.
-    api-key: ${ANTHROPIC_API_KEY:}
-    # Set by people who use "ant auth login" or a token instead of a key.
-    sign-in: ${ANTHROPIC_PROFILE:${ANTHROPIC_AUTH_TOKEN:}}
-    base-url: ${ANTHROPIC_BASE_URL:}
-    # claude-sonnet-5-6 costs half as much.
-    model: ${COACH_MODEL:claude-opus-5-6}
-    # How long it thinks before answering: low, medium or high.
-    effort: ${COACH_EFFORT:medium}
-    # Covers thinking and the answer. A safety limit, far above a normal answer.
-    max-tokens: 8000
-    daily-limit: ${COACH_DAILY_LIMIT:20}
-    total-daily-limit: ${COACH_TOTAL_DAILY_LIMIT:200}
-
 server:
   address: ${SERVER_ADDRESS:127.0.0.1}
   port: ${SERVER_PORT:8080}

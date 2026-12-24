@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright'
 import { expect, password, play, signUp, test } from './test'
 
 test('sign up, log out, mistype the password, log in', async ({ page, problems }) => {
@@ -32,6 +33,23 @@ test('play, analyse with Stockfish, save and reopen a game', async ({ page }) =>
   await page.getByRole('link', { name: 'My games' }).click()
   await page.getByRole('button', { name: 'Open Your game' }).click()
   await expect(page.getByRole('region', { name: 'Game', exact: true })).toContainText('Nf3')
+})
+
+test('the coach explains a mistake and suggests practice, without an account', async ({ page }) => {
+  await page.goto('/')
+  await play(page, 'e4', 'e5', 'Qh5', 'Nc6', 'Bc4', 'Nf6')
+  await page.getByRole('button', { name: 'Coach' }).click()
+  await page.getByRole('button', { name: 'Explain 3... Nf6' }).click()
+  await expect(page.getByText('It lets White force checkmate in 1 move: 4. Qxf7#')).toBeVisible({ timeout: 30_000 })
+  const { violations } = await new AxeBuilder({ page }).analyze()
+  expect(violations.map(({ id }) => id)).toEqual([])
+
+  await page.getByRole('button', { name: 'Flip board' }).click()
+  await page.getByRole('button', { name: 'What to practise' }).click()
+  await page.getByRole('button', { name: 'Review the game' }).click()
+  await expect(page.getByRole('heading', { name: 'Checkmates' })).toBeVisible({ timeout: 30_000 })
+  await page.getByRole('link', { name: /^Lesson: Checkmate/ }).click()
+  await expect(page).toHaveTitle('Checkmate and stalemate · ChessMentor')
 })
 
 test('a finished puzzle appears on the progress page', async ({ page }) => {

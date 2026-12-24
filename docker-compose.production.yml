@@ -15,10 +15,6 @@ services:
       POSTGRES_DB: chessmentor
       POSTGRES_USER: chessmentor
       POSTGRES_PASSWORD: ${PRODUCTION_DB_PASSWORD:?Set PRODUCTION_DB_PASSWORD in .env}
-      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
-      COACH_MODEL: ${COACH_MODEL:-claude-opus-5-6}
-      COACH_DAILY_LIMIT: ${COACH_DAILY_LIMIT:-20}
-      COACH_TOTAL_DAILY_LIMIT: ${COACH_TOTAL_DAILY_LIMIT:-200}
     ports:
       # Only this machine can reach it. An HTTPS proxy in front makes it public.
       - "127.0.0.1:${PRODUCTION_PORT:-8081}:8080"
