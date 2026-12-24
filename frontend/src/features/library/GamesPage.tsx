@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from 'react-router'
 import { Button, buttonClass } from '../../ui/Button'
 import { useMe } from '../account/account'
 import { useDeleteGame, useOpenGame, useSavedGames, type GameSummary } from './library'
+import { GamesTabs } from './GamesTabs'
 import { PageTitle } from '../../ui/PageTitle'
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
@@ -17,7 +18,7 @@ export function GamesPage() {
   return (
     <div className="mx-auto w-full max-w-3xl pt-4 lg:pt-8">
       <PageTitle>My games</PageTitle>
-      <h2 className="font-serif text-4xl">My games</h2>
+      <GamesTabs />
       <div className="mt-6">
         {error ? (
           <div role="alert">

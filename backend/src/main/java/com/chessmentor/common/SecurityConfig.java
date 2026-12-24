@@ -34,12 +34,12 @@ import org.springframework.session.web.http.DefaultCookieSerializer;
 class SecurityConfig {
 
 	/**
-	 * What the page may load and do. Everything comes from this server; the engine needs
-	 * WebAssembly, and the board sets inline styles.
+	 * What the page may load and do. Everything comes from this server, except public
+	 * games from Chess.com. The engine needs WebAssembly, and the board sets inline styles.
 	 */
 	private static final String CONTENT_SECURITY_POLICY = String.join("; ", "default-src 'self'",
 			"script-src 'self' 'wasm-unsafe-eval'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data:",
-			"object-src 'none'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'");
+			"connect-src 'self' https://api.chess.com", "object-src 'none'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'");
 
 	/** Built files are the same for everyone, so they get no cookies and may be cached. */
 	@Bean

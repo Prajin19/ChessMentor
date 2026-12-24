@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
+import { emailsTo } from './mail'
 import { expect, password, play, signUp, test } from './test'
 
 test('sign up, log out, mistype the password, log in', async ({ page, problems }) => {
@@ -87,4 +88,85 @@ test('learn an opening line, then play it from memory', async ({ page }) => {
     await play(page, move)
   }
   await expect(page.getByText('This line comes back in 1 day.')).toBeVisible()
+})
+
+test('forget the password and choose a new one from the email', async ({ page }) => {
+  test.skip(process.env.E2E_URL !== undefined, 'Needs the mail server that comes with the test app.')
+  const email = await signUp(page)
+  await page.getByRole('button', { name: 'Log out' }).click()
+  await page.getByRole('link', { name: 'Log in' }).click()
+  await page.getByRole('link', { name: 'Forgot your password?' }).click()
+  await page.getByLabel('Email').fill(email)
+  await page.getByRole('button', { name: 'Email me a link' }).click()
+  await expect(page.getByText('an email with a link is on its way')).toBeVisible()
+
+  const [message] = emailsTo(email)
+  const link = /http:\/\/localhost:8090\/reset-password#\S+/.exec(message)![0]
+  await page.goto(link)
+  await page.getByLabel('New password').fill('my second password')
+  await page.getByRole('button', { name: 'Change password' }).click()
+  await expect(page.getByText('Your password is changed')).toBeVisible()
+  await page.getByRole('main').getByRole('link', { name: 'Log in' }).click()
+  await page.getByLabel('Email').fill(email)
+  await page.getByLabel('Password').fill('my second password')
+  await page.getByRole('button', { name: 'Log in' }).click()
+  await expect(page.getByRole('button', { name: 'Log out' })).toBeVisible()
+})
+
+test('delete the account', async ({ page, problems }) => {
+  const email = await signUp(page)
+  await page.getByRole('link', { name: 'Account' }).click()
+  await page.getByLabel('Your password').fill('not the password')
+  await page.getByRole('button', { name: 'Delete my account' }).click()
+  await expect(page.getByText('This is not your current password.')).toBeVisible()
+  await page.getByLabel('Your password').fill(password)
+  await page.getByRole('button', { name: 'Delete my account' }).click()
+  await expect(page.getByRole('heading', { name: 'Account deleted' })).toBeVisible()
+  await expect(page).toHaveTitle('Account deleted · ChessMentor')
+
+  await page.getByRole('link', { name: 'Log in' }).click()
+  await page.getByLabel('Email').fill(email)
+  await page.getByLabel('Password').fill(password)
+  await page.getByRole('button', { name: 'Log in' }).click()
+  await expect(page.getByText('The email or password is incorrect.')).toBeVisible()
+  // The browser itself reports the two refused requests.
+  expect(problems.splice(0)).toEqual([expect.stringContaining('400'), expect.stringContaining('401')])
+})
+
+test('add a Chess.com profile and open one of its games', async ({ page }) => {
+  // Stands in for Chess.com, so the test doesn't depend on it. The security policy still applies.
+  const player = 'https://api.chess.com/pub/player/ada'
+  const answers: Record<string, unknown> = {
+    [player]: { url: 'https://www.chess.com/member/Ada' },
+    [`${player}/stats`]: { chess_rapid: { last: { rating: 1204 } } },
+    [`${player}/games/archives`]: { archives: [`${player}/games/2026/12`] },
+    [`${player}/games/2026/12`]: {
+      games: [
+        {
+          ...{ url: 'https://www.chess.com/game/live/1', rules: 'chess', time_class: 'rapid', end_time: 1796077939 },
+          pgn: '[Event "Live Chess"]\n[White "Grace"]\n[Black "Ada"]\n[Result "0-1"]\n\n1. f3 {[%clk 0:10:00]} 1... e5 {[%clk 0:09:58.1]} 2. g4 {[%clk 0:09:55]} 2... Qh4# {[%clk 0:09:50]} 0-1',
+          white: { username: 'Grace', rating: 1190, result: 'checkmated' },
+          black: { username: 'Ada', rating: 1204, result: 'win' },
+        },
+      ],
+    },
+  }
+  await page.route('https://api.chess.com/**', (route) =>
+    route.fulfill({ json: answers[route.request().url()], headers: { 'access-control-allow-origin': '*' } }),
+  )
+  await signUp(page)
+  await page.getByRole('link', { name: 'My games' }).click()
+  await page.getByRole('link', { name: 'Chess.com' }).click()
+  await page.getByLabel('Chess.com username').fill('ada')
+  await page.getByRole('button', { name: 'Add profile' }).click()
+  await expect(page.getByText('Won against Grace')).toBeVisible()
+  await expect(page.getByLabel('Ratings')).toContainText('1204')
+  const { violations } = await new AxeBuilder({ page }).analyze()
+  expect(violations.map(({ id }) => id)).toEqual([])
+  await page.getByRole('button', { name: /^Open game against Grace/ }).click()
+  await expect(page.getByRole('region', { name: 'Game', exact: true })).toContainText('Grace vs Ada')
+
+  // The profile is still there after a new visit.
+  await page.goto('/games/chess-com')
+  await expect(page.getByText('Won against Grace')).toBeVisible()
 })

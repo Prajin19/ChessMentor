@@ -66,6 +66,11 @@ export function AccountPage({ kind }: { kind: 'login' | 'register' }) {
           autoComplete={kind === 'register' ? 'new-password' : 'current-password'}
           {...field('password')}
         />
+        {kind === 'login' && (
+          <Link to="/forgot-password" className="-mt-2 justify-self-start text-muted underline underline-offset-4 hover:text-ivory">
+            Forgot your password?
+          </Link>
+        )}
         <p role="alert" className="text-bad empty:hidden">
           {error && !hasFieldErrors ? error.message : ''}
         </p>

@@ -9,7 +9,11 @@ const pages = [
   ['/openings/italian-quiet', 'Italian Game: Giuoco Pianissimo'],
   ['/puzzles', 'Puzzles'],
   ['/games', 'My games'],
+  ['/games/chess-com', 'Chess.com games'],
   ['/progress', 'Your progress'],
+  ['/account', 'Your account'],
+  ['/forgot-password', 'Reset your password'],
+  ['/reset-password#token', 'Choose a new password'],
   ['/login', 'Log in'],
   ['/register', 'Create'],
 ] as const

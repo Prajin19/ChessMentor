@@ -4,6 +4,11 @@ spring:
     # No default, so a forgotten setting never falls back to the development password.
     password: ${POSTGRES_PASSWORD}
 
+chessmentor:
+  # No default, so emails never link to the wrong site.
+  site-url: ${SITE_URL:}
+  log-reset-links: false
+
 server:
   address: 0.0.0.0
   # Many hosts choose the port and pass it in PORT.

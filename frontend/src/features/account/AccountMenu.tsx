@@ -24,7 +24,9 @@ export function AccountMenu() {
 
   return (
     <nav aria-label="Account" className="flex items-center *:px-2 sm:gap-1 sm:*:px-3">
-      <span className="hidden max-w-28 truncate xl:max-w-48 text-muted lg:block">{user.displayName}</span>
+      <Link to="/account" className={buttonClass('quiet')}>
+        Account
+      </Link>
       <Button variant="quiet" disabled={logOut.isPending} onClick={() => logOut.mutate()}>
         {logOut.isError ? 'Try logging out again' : 'Log out'}
       </Button>

@@ -25,6 +25,12 @@ class LoginThrottle {
 	/** Sign-ups from one address, successful or not. */
 	static final int MAX_SIGN_UPS = 20;
 
+	/** Reset emails to one address, so nobody's inbox can be flooded. */
+	static final int MAX_RESETS = 3;
+
+	/** Reset emails asked for from one address. */
+	static final int MAX_RESETS_PER_ADDRESS = 20;
+
 	static final Duration WINDOW = Duration.ofMinutes(15);
 
 	private static final int CLEANUP_SIZE = 10_000;

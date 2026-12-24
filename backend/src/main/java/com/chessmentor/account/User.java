@@ -20,6 +20,8 @@ class User {
 
 	private String displayName;
 
+	private String chessComUsername;
+
 	private Instant createdAt;
 
 	protected User() {
@@ -43,6 +45,18 @@ class User {
 
 	String getPasswordHash() {
 		return this.passwordHash;
+	}
+
+	void setPasswordHash(String passwordHash) {
+		this.passwordHash = passwordHash;
+	}
+
+	String getChessComUsername() {
+		return this.chessComUsername;
+	}
+
+	void setChessComUsername(String chessComUsername) {
+		this.chessComUsername = chessComUsername;
 	}
 
 	String getDisplayName() {

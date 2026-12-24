@@ -88,6 +88,18 @@ The app then answers on http://localhost:8081, for that machine only. Put an HTT
 
 After 5 minutes without visitors Vercel stops the app, so the next visitor waits while it starts. Vercel may also run several copies when it is busy, and each counts login attempts by itself.
 
+**Password reset emails.** ChessMentor sends them through any mail account that supports SMTP. Until these are set, visitors who ask for a reset are told it isn't available yet:
+
+| Setting | Value |
+|---|---|
+| `SITE_URL` | The site's public address, such as `https://chess.example.com` |
+| `MAIL_HOST` | The mail server, for example `smtp.gmail.com` |
+| `MAIL_USERNAME`, `MAIL_PASSWORD` | Its login. Gmail needs an [app password](https://myaccount.google.com/apppasswords), not the normal one |
+| `MAIL_FROM` | The sender's address, if it isn't the username |
+| `MAIL_PORT` | Only if it isn't 587 |
+
+During development the backend writes the reset link to its log instead.
+
 Elsewhere, run a single copy of the app: the limits on logins and sign-ups are kept in its memory.
 
 **Back up the database** regularly, for example once a day:
@@ -98,7 +110,9 @@ docker compose -f docker-compose.production.yml exec postgres pg_dump -U chessme
 
 ## Database changes
 
-Add a new file such as `backend/src/main/resources/db/migration/V6__add_goals.sql`. Flyway runs it at startup. Never edit a migration that has already been shared. `V1__accounts_and_games.sql` creates the users, games and login session tables, `V2__coach_usage.sql` belongs to an earlier coach and is no longer used, `V3__puzzles.sql` holds puzzles and each user's attempts, `V4__lessons.sql` holds lessons and each user's progress, and `V5__openings.sql` holds opening lines and each user's review schedule.
+Add a new file such as `backend/src/main/resources/db/migration/V8__add_goals.sql`. Flyway runs it at startup. Never edit a migration that has already been shared. `V1__accounts_and_games.sql` creates the users, games and login session tables, `V2__coach_usage.sql` belongs to an earlier coach and is no longer used, `V3__puzzles.sql` holds puzzles and each user's attempts, `V4__lessons.sql` holds lessons and each user's progress, `V5__openings.sql` holds opening lines and each user's review schedule, `V6__password_resets.sql` holds open password resets, and `V7__chess_com_username.sql` adds the user's Chess.com profile.
+
+Every table with a user's data must have a `user_id` that references `users` with `ON DELETE CASCADE`, so deleting an account removes it.
 
 ## Puzzles
 
@@ -125,6 +139,10 @@ Each file in `backend/src/main/resources/lessons/` is one course. The backend co
 ## Progress
 
 The dashboard at `/progress` has no tables of its own. `GET /api/puzzles/progress` works out the rating history and themes from the latest 100 finished puzzles; lessons, openings and games come from their own endpoints. `suggest` in `frontend/src/features/progress/progress.ts` picks the next step.
+
+## Chess.com games
+
+A user can add a public Chess.com profile under My games. `frontend/src/features/chesscom/` reads its ratings and games in the visitor's browser from Chess.com's [public API](https://www.chess.com/news/view/published-data-api), which needs no key. The server only remembers the username. Chess.com offers no way to check whose profile it is, and refreshes its data about once a day. `SecurityConfig.java` lists the address the page may read from.
 
 ## Board shortcuts
 

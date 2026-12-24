@@ -32,13 +32,16 @@ class AuthController {
 
 	private final AccountService accounts;
 
+	private final PasswordResetService resets;
+
 	private final SessionAuthenticationStrategy sessions;
 
 	private final SecurityContextRepository securityContexts;
 
-	AuthController(AccountService accounts, SessionAuthenticationStrategy sessions,
+	AuthController(AccountService accounts, PasswordResetService resets, SessionAuthenticationStrategy sessions,
 			SecurityContextRepository securityContexts) {
 		this.accounts = accounts;
+		this.resets = resets;
 		this.sessions = sessions;
 		this.securityContexts = securityContexts;
 	}
@@ -67,6 +70,19 @@ class AuthController {
 			HttpServletResponse response) {
 		User user = this.accounts.logIn(body.email(), body.password(), request.getRemoteAddr());
 		return startSession(user, request, response);
+	}
+
+	/** Gives the same answer whether or not the account exists. */
+	@PostMapping("/forgot-password")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	void forgotPassword(@Valid @RequestBody ForgotPasswordRequest body, HttpServletRequest request) {
+		this.resets.request(body.email(), request.getRemoteAddr());
+	}
+
+	@PostMapping("/reset-password")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	void resetPassword(@Valid @RequestBody ResetPasswordRequest body, HttpServletRequest request) {
+		this.resets.reset(body.token(), body.password(), request.getRemoteAddr());
 	}
 
 	private MeResponse startSession(User user, HttpServletRequest request, HttpServletResponse response) {
@@ -110,10 +126,25 @@ class AuthController {
 
 	}
 
-	record UserResponse(UUID id, String email, String displayName) {
+	record ForgotPasswordRequest(
+			@NotBlank(message = "Enter your email address.") @Size(max = 254,
+					message = "Enter a valid email address.") String email) {
+
+		ForgotPasswordRequest {
+			email = normaliseEmail(email);
+		}
+
+	}
+
+	record ResetPasswordRequest(@NotNull String token, @NotNull(message = "Enter a password.") @Size(min = 10,
+			message = "Use at least 10 characters.") String password) {
+	}
+
+	record UserResponse(UUID id, String email, String displayName, String chessComUsername) {
 
 		static UserResponse of(User user) {
-			return new UserResponse(user.getId(), user.getEmail(), user.getDisplayName());
+			return new UserResponse(user.getId(), user.getEmail(), user.getDisplayName(),
+					user.getChessComUsername());
 		}
 
 	}

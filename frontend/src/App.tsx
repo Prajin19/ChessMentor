@@ -4,6 +4,10 @@ import { EngineCredit } from './EngineCredit'
 import { useMe } from './features/account/account'
 import { AccountMenu } from './features/account/AccountMenu'
 import { AccountPage } from './features/account/AccountPage'
+import { ForgotPasswordPage } from './features/account/ForgotPasswordPage'
+import { ResetPasswordPage } from './features/account/ResetPasswordPage'
+import { SettingsPage } from './features/account/SettingsPage'
+import { ChessComPage } from './features/chesscom/ChessComPage'
 import { GamePage } from './features/game/GamePage'
 import { HealthStatus } from './features/health/HealthStatus'
 import { LessonPage } from './features/lessons/LessonPage'
@@ -44,8 +48,12 @@ export default function App() {
           <Route path="/puzzles" element={<PuzzlesPage />} />
           <Route path="/progress" element={<ProgressPage />} />
           <Route path="/games" element={<GamesPage />} />
+          <Route path="/games/chess-com" element={<ChessComPage />} />
           <Route path="/login" element={<AccountPage key="login" kind="login" />} />
           <Route path="/register" element={<AccountPage key="register" kind="register" />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/account" element={<SettingsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
